@@ -1,24 +1,24 @@
 package com.winter.cloud.common.core.web.controller;
 
-import java.beans.PropertyEditorSupport;
-import java.util.Date;
-import java.util.List;
-
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.winter.cloud.common.core.utils.DateUtils;
 import com.winter.cloud.common.core.utils.PageUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.core.utils.sql.SqlUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.InitBinder;
-import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
-import com.winter.cloud.common.core.constant.HttpStatus;
 import com.winter.cloud.common.core.web.domain.AjaxResult;
 import com.winter.cloud.common.core.web.page.PageDomain;
 import com.winter.cloud.common.core.web.page.TableDataInfo;
 import com.winter.cloud.common.core.web.page.TableSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
+
+import java.beans.PropertyEditorSupport;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * web层通用数据处理
@@ -76,17 +76,28 @@ public class BaseController
     }
 
     /**
-     * 响应请求分页数据
+     * 响应 PageHelper 分页结果（total 安全转为 int）
      */
     @SuppressWarnings({ "rawtypes", "unchecked" })
     protected TableDataInfo getDataTable(List<?> list)
     {
-        TableDataInfo rspData = new TableDataInfo();
-        rspData.setCode(HttpStatus.SUCCESS);
-        rspData.setRows(list);
-        rspData.setMsg("查询成功");
-        rspData.setTotal((int) new PageInfo(list).getTotal());
-        return rspData;
+        return TableDataInfo.success(list, new PageInfo(list).getTotal());
+    }
+
+    /**
+     * 非 PageHelper 场景：自行提供 rows + total
+     */
+    protected TableDataInfo getDataTable(List<?> rows, Object total)
+    {
+        return TableDataInfo.success(rows, total);
+    }
+
+    /**
+     * 适配 {"rows","total"} / {"data","recordsTotal"} 分页 Map
+     */
+    protected TableDataInfo getDataTable(Map<String, ?> page)
+    {
+        return TableDataInfo.success(page);
     }
 
     /**

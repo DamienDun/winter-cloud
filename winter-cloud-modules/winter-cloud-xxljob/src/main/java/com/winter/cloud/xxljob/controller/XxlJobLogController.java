@@ -12,8 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/joblog")
 @Tag(name = "XXL-JOB调度日志")
@@ -28,20 +26,7 @@ public class XxlJobLogController extends BaseController {
     public TableDataInfo list(@RequestParam(defaultValue = "1") Integer pageNum,
                               @RequestParam(defaultValue = "10") Integer pageSize,
                               Integer jobGroup, Integer jobId, Integer logStatus, String filterTime) {
-        try {
-            Map<String, Object> page = jobLogService.pageList(pageNum, pageSize, jobGroup, jobId, logStatus, filterTime);
-            TableDataInfo rsp = new TableDataInfo();
-            rsp.setCode(200);
-            rsp.setRows((java.util.List<?>) page.get("rows"));
-            Object total = page.get("total");
-            rsp.setTotal(total == null ? 0 : Integer.parseInt(String.valueOf(total)));
-            return rsp;
-        } catch (Exception e) {
-            TableDataInfo rsp = new TableDataInfo();
-            rsp.setCode(500);
-            rsp.setMsg(e.getMessage());
-            return rsp;
-        }
+        return getDataTable(jobLogService.pageList(pageNum, pageSize, jobGroup, jobId, logStatus, filterTime));
     }
 
     @RequiresPermissions("xxljob:joblog:list")

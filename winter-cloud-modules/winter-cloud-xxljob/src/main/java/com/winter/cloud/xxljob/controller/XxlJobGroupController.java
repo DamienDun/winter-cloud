@@ -28,20 +28,7 @@ public class XxlJobGroupController extends BaseController {
     public TableDataInfo list(@RequestParam(defaultValue = "1") Integer pageNum,
                               @RequestParam(defaultValue = "10") Integer pageSize,
                               String appname, String title) {
-        try {
-            Map<String, Object> page = jobGroupService.pageList(pageNum, pageSize, appname, title);
-            TableDataInfo rsp = new TableDataInfo();
-            rsp.setCode(200);
-            rsp.setRows((java.util.List<?>) page.get("rows"));
-            Object total = page.get("total");
-            rsp.setTotal(total == null ? 0 : Integer.parseInt(String.valueOf(total)));
-            return rsp;
-        } catch (Exception e) {
-            TableDataInfo rsp = new TableDataInfo();
-            rsp.setCode(500);
-            rsp.setMsg(e.getMessage());
-            return rsp;
-        }
+        return getDataTable(jobGroupService.pageList(pageNum, pageSize, appname, title));
     }
 
     @RequiresPermissions("xxljob:jobgroup:list")
