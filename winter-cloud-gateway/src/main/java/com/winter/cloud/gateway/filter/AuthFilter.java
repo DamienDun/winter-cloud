@@ -114,11 +114,16 @@ public class AuthFilter implements GlobalFilter, Ordered
     }
 
     /**
-     * 获取请求token
+     * 获取请求token（Header 优先；WebSocket 握手可走 query ?token=）
      */
     private String getToken(ServerHttpRequest request)
     {
         String token = request.getHeaders().getFirst(SecurityConstants.AUTHORIZATION_HEADER);
+        // 原生 WebSocket 不便带 Authorization，允许 query 传 token
+        if (StringUtils.isEmpty(token))
+        {
+            token = request.getQueryParams().getFirst("token");
+        }
         // 如果前端设置了令牌前缀，则裁剪掉前缀
         if (StringUtils.isNotEmpty(token) && token.startsWith(TokenConstants.PREFIX))
         {

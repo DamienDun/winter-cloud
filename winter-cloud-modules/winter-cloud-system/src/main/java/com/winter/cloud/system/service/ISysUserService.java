@@ -43,6 +43,14 @@ public interface ISysUserService
     public SysUser selectUserByUserName(String userName);
 
     /**
+     * IM 找人：用户ID精确 / 账号精确 / 昵称模糊
+     *
+     * @param keyword 关键字
+     * @return 用户列表
+     */
+    public List<SysUser> selectChatSearchUsers(String keyword);
+
+    /**
      * 通过用户ID查询用户
      *
      * @param userId 用户ID

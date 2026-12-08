@@ -32,6 +32,12 @@ public class RemoteUserFallbackFactory implements FallbackFactory<RemoteUserServ
             }
 
             @Override
+            public R<java.util.List<SysUser>> searchChatUsers(String keyword, String source)
+            {
+                return R.fail("IM找人失败:" + throwable.getMessage());
+            }
+
+            @Override
             public R<Boolean> registerUserInfo(SysUser sysUser, String source)
             {
                 return R.fail("注册用户失败:" + throwable.getMessage());

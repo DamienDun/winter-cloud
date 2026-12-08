@@ -1,0 +1,86 @@
+# Copy to Nacos: dataId=winter-chat-dev.yml, group=DEFAULT_GROUP
+# Merge into winter-gateway-dev.yml routes:
+# - id: winter-chat
+#   uri: lb://winter-chat
+#   predicates:
+#     - Path=/chat/**
+#   filters:
+#     - StripPrefix=1
+#
+# 若网关未加载上述静态路由，可临时走服务发现路径：/winter-chat/**
+# WebSocket: ws://host:8080/winter-chat/ws?token=xxx （或 /chat/ws，取决于网关路由）
+
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password: ""
+    database: 4
+  datasource:
+    druid:
+      stat-view-servlet:
+        enabled: true
+        loginUsername: winter
+        loginPassword: 123456
+    dynamic:
+      # 显式指定主库，避免 Actuator 健康检查报 can not find primary datasource
+      primary: master
+      strict: true
+      druid:
+        initial-size: 5
+        min-idle: 5
+        maxActive: 20
+        maxWait: 60000
+        connectTimeout: 30000
+        socketTimeout: 60000
+        timeBetweenEvictionRunsMillis: 60000
+        minEvictableIdleTimeMillis: 300000
+        validationQuery: SELECT 1 FROM DUAL
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        poolPreparedStatements: true
+        maxPoolPreparedStatementPerConnectionSize: 20
+        filters: stat,slf4j
+        connectionProperties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://127.0.0.1:13306/winter-cloud?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8
+          username: root
+          password: admin
+
+# dynamic-datasource 与 DataSourceHealthIndicator 不兼容时关闭 DB 健康检查
+management:
+  health:
+    db:
+      enabled: false
+
+mybatis-plus:
+  type-aliases-package: com.winter.cloud.chat.domain
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+  configuration:
+    cache-enabled: true
+    use-generated-keys: true
+    default-executor-type: simple
+
+winter:
+  chat:
+    # 撤回时间窗（秒）
+    recall-window-seconds: 120
+    # 超过该成员数走异步扇出
+    async-fanout-threshold: 50
+    # 单用户每分钟发消息上限
+    send-rate-per-minute: 120
+    # 心跳超时（秒）
+    heartbeat-timeout-seconds: 90
+
+springdoc:
+  gatewayUrl: http://localhost:8080/${spring.application.name}
+  api-docs:
+    enabled: true
+  info:
+    title: Chat IM API
+    description: Private/Group/CS realtime chat
+    contact:
+      name: Winter

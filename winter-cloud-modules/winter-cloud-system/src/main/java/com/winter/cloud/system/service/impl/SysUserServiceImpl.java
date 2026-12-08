@@ -1,19 +1,5 @@
 package com.winter.cloud.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-import javax.validation.Validator;
-
-import com.winter.cloud.system.domain.SysUserPost;
-import com.winter.cloud.system.service.ISysDeptService;
-import com.winter.cloud.system.service.ISysUserService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import com.winter.cloud.common.core.constant.UserConstants;
 import com.winter.cloud.common.core.exception.ServiceException;
 import com.winter.cloud.common.core.utils.SpringUtils;
@@ -24,13 +10,23 @@ import com.winter.cloud.common.security.utils.SecurityUtils;
 import com.winter.cloud.system.api.domain.SysRole;
 import com.winter.cloud.system.api.domain.SysUser;
 import com.winter.cloud.system.domain.SysPost;
+import com.winter.cloud.system.domain.SysUserPost;
 import com.winter.cloud.system.domain.SysUserRole;
-import com.winter.cloud.system.mapper.SysPostMapper;
-import com.winter.cloud.system.mapper.SysRoleMapper;
-import com.winter.cloud.system.mapper.SysUserMapper;
-import com.winter.cloud.system.mapper.SysUserPostMapper;
-import com.winter.cloud.system.mapper.SysUserRoleMapper;
+import com.winter.cloud.system.mapper.*;
 import com.winter.cloud.system.service.ISysConfigService;
+import com.winter.cloud.system.service.ISysDeptService;
+import com.winter.cloud.system.service.ISysUserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import javax.validation.Validator;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 用户 业务层处理
@@ -115,6 +111,32 @@ public class SysUserServiceImpl implements ISysUserService
     public SysUser selectUserByUserName(String userName)
     {
         return userMapper.selectUserByUserName(userName);
+    }
+
+    /**
+     * IM 找人：用户ID精确 / 账号精确 / 昵称模糊（无数据权限）
+     */
+    @Override
+    public List<SysUser> selectChatSearchUsers(String keyword)
+    {
+        if (StringUtils.isEmpty(keyword))
+        {
+            return new ArrayList<>();
+        }
+        String kw = keyword.trim();
+        Long exactId = null;
+        if (kw.matches("\\d+"))
+        {
+            try
+            {
+                exactId = Long.valueOf(kw);
+            }
+            catch (NumberFormatException ignored)
+            {
+                // ignore
+            }
+        }
+        return userMapper.selectChatSearchUsers(kw, exactId);
     }
 
     /**

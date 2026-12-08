@@ -26,4 +26,9 @@ public class ServiceNameConstants
      * XXL-JOB 调度中心
      */
     public static final String XXLJOB_SERVICE = "winter-xxljob";
+
+    /**
+     * 即时通讯服务
+     */
+    public static final String CHAT_SERVICE = "winter-chat";
 }

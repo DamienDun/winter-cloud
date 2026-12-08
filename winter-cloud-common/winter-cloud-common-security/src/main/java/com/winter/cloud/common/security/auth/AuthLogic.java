@@ -136,6 +136,11 @@ public class AuthLogic
      */
     public void checkPermi(RequiresPermissions requiresPermissions)
     {
+        // 超管（userId=1）直接放行，避免 Redis 登录缓存 permissions 未刷新导致误拒
+        if (SecurityUtils.isAdmin())
+        {
+            return;
+        }
         SecurityContextHolder.setPermission(StringUtils.join(requiresPermissions.value(), ","));
         if (requiresPermissions.logical() == Logical.AND)
         {
@@ -216,6 +221,11 @@ public class AuthLogic
      */
     public void checkRole(RequiresRoles requiresRoles)
     {
+        // 超管直接放行角色校验
+        if (SecurityUtils.isAdmin())
+        {
+            return;
+        }
         if (requiresRoles.logical() == Logical.AND)
         {
             checkRoleAnd(requiresRoles.value());
@@ -319,6 +329,13 @@ public class AuthLogic
     {
         try
         {
+            // 超管固定拥有 admin 角色标识
+            if (SecurityUtils.isAdmin())
+            {
+                Set<String> roles = new HashSet<>();
+                roles.add(SUPER_ADMIN);
+                return roles;
+            }
             LoginUser loginUser = getLoginUser();
             return loginUser.getRoles();
         }
@@ -337,6 +354,13 @@ public class AuthLogic
     {
         try
         {
+            // 超管固定 *:*:*，不依赖登录时写入 Redis 的 permissions 快照
+            if (SecurityUtils.isAdmin())
+            {
+                Set<String> perms = new HashSet<>();
+                perms.add(ALL_PERMISSION);
+                return perms;
+            }
             LoginUser loginUser = getLoginUser();
             return loginUser.getPermissions();
         }

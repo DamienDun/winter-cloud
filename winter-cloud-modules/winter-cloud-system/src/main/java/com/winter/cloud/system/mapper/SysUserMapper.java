@@ -44,6 +44,15 @@ public interface SysUserMapper
     public SysUser selectUserByUserName(String userName);
 
     /**
+     * IM 找人：用户ID精确 / 账号精确 / 昵称模糊（无数据权限过滤）
+     *
+     * @param keyword 关键字
+     * @param exactId 纯数字时解析出的用户ID，可为空
+     * @return 用户列表
+     */
+    public List<SysUser> selectChatSearchUsers(@Param("keyword") String keyword, @Param("exactId") Long exactId);
+
+    /**
      * 通过用户ID查询用户
      *
      * @param userId 用户ID

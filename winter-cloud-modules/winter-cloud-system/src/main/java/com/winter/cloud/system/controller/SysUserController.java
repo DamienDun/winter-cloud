@@ -1,8 +1,11 @@
 package com.winter.cloud.system.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.winter.cloud.common.core.domain.R;
@@ -143,6 +147,61 @@ public class SysUserController extends BaseController
         sysUserVo.setRoles(roles);
         sysUserVo.setPermissions(permissions);
         return R.ok(sysUserVo);
+    }
+
+    /**
+     * IM 找人：用户ID/账号精确，昵称模糊（内部调用，不做数据权限过滤）
+     */
+    @InnerAuth
+    @GetMapping("/chat/search")
+    @Operation(summary = "IM按用户ID/账号/昵称检索用户")
+    public R<List<SysUser>> chatSearch(@RequestParam("keyword") String keyword)
+    {
+        if (StringUtils.isEmpty(keyword))
+        {
+            return R.ok(new ArrayList<>());
+        }
+        Map<Long, SysUser> map = new LinkedHashMap<>();
+        List<SysUser> found = userService.selectChatSearchUsers(keyword.trim());
+        if (found != null)
+        {
+            for (SysUser u : found)
+            {
+                putChatUser(map, u);
+            }
+        }
+        return R.ok(new ArrayList<>(map.values()));
+    }
+
+    /** 仅保留找人所需字段，去掉密码等敏感信息 */
+    private void putChatUser(Map<Long, SysUser> map, SysUser src)
+    {
+        if (src == null || src.getUserId() == null || map.containsKey(src.getUserId()))
+        {
+            return;
+        }
+        // 停用/删除用户不参与找人
+        if ("1".equals(src.getStatus()) || "2".equals(src.getDelFlag()))
+        {
+            return;
+        }
+        SysUser lite = new SysUser();
+        lite.setUserId(src.getUserId());
+        lite.setUserName(src.getUserName());
+        lite.setNickName(src.getNickName());
+        lite.setAvatar(src.getAvatar());
+        lite.setSex(src.getSex());
+        lite.setStatus(src.getStatus());
+        lite.setDeptId(src.getDeptId());
+        // 名片展示部门名（不含敏感联系方式）
+        if (src.getDept() != null && StringUtils.isNotEmpty(src.getDept().getDeptName()))
+        {
+            SysDept dept = new SysDept();
+            dept.setDeptId(src.getDept().getDeptId());
+            dept.setDeptName(src.getDept().getDeptName());
+            lite.setDept(dept);
+        }
+        map.put(src.getUserId(), lite);
     }
 
     /**

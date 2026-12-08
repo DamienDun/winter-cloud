@@ -28,12 +28,13 @@
 
 ```
 com.winter.cloud
-├── winter-cloud-ui                 // 前端 [80]
+├── winter-cloud-ui                 // 前端 [8088 开发 / 80 部署]
 ├── winter-cloud-gateway            // 网关 [8080]
 ├── winter-cloud-auth               // 认证中心 [9200]
 ├── winter-cloud-api                // Feign API
 │       └── winter-cloud-api-system             // 系统服务接口
 │       └── winter-cloud-api-xxljob             // XXL-JOB 服务接口
+│       └── winter-cloud-api-chat               // 即时通讯通知接口
 ├── winter-cloud-common             // 通用能力
 │       └── winter-cloud-common-core            // 核心工具 / 分页等
 │       └── winter-cloud-common-datascope       // 数据权限
@@ -53,6 +54,7 @@ com.winter.cloud
 │       └── winter-cloud-gen                    // 代码生成 [9202]
 │       └── winter-cloud-datasource             // 数据源 / 同步作业 [9204]
 │       └── winter-cloud-xxljob                 // XXL-JOB 调度中心 [9205]
+│       └── winter-cloud-chat                   // 即时通讯（私聊/群聊/客服）[9206]
 │       └── winter-cloud-file                   // 文件服务 [9300]
 ├── winter-cloud-visual             // 可视化
 │       └── winter-cloud-monitor                // 监控中心 [9100]
@@ -109,14 +111,20 @@ com.winter.cloud
    - MyBatis-Plus 封装、钉钉集成、统一 Web 响应处理
    - 分页对象 `TableDataInfo.total` 统一为 `int`，并提供 Map/PageHelper 组装方法
 
+10. **即时通讯**（`winter-cloud-chat`）
+   - WebSocket 实时通道（经网关 `/chat/ws?token=`），Redis Pub/Sub 多实例扇出
+   - 一对一私聊、群聊（建群/邀请/踢人/退群/转让）、消息历史/未读/撤回/@/输入中
+   - 客服：排队、自动/手动分配、坐席工作台、转接/结束、简易监控
+   - 脚本：`sql/winter_chat.sql`；Nacos 模板：`sql/winter_chat_nacos.yml`
+
 ## 与 RuoYi-Cloud v3.6.7 的主要差异
 
 | 项 | 说明 |
 | --- | --- |
 | 包名 / 工程名 | `com.winter.cloud` / Winter-Cloud |
 | 定时任务 | 去掉 Quartz `winter-cloud-job`，统一使用 XXL-JOB |
-| 新增业务 | 数据源管理、API/WebService 同步作业、XXL-JOB 内嵌管理端 |
-| 新增组件 | `api-xxljob`、`common-mybatis`、`file-storage`、`dingtalk`、`web` 等 |
+| 新增业务 | 数据源管理、API/WebService 同步作业、XXL-JOB 内嵌管理端、即时通讯 |
+| 新增组件 | `api-xxljob`、`api-chat`、`common-mybatis`、`file-storage`、`dingtalk`、`web` 等 |
 | 配置 | Nacos 中按 `winter-*-dev.yml` 管理各服务配置 |
 
 现网清理 Quartz 残留可参考：`sql/remove_winter_job.sql`。
@@ -129,7 +137,7 @@ com.winter.cloud
 4. 启动顺序建议：Nacos → Redis/MySQL → gateway → auth → system → 其余业务服务 → 前端 `winter-cloud-ui`
 5. 默认账号沿用若依：`admin` / `admin123`（以实际库数据为准）
 
-本地常用端口：网关 `8080`，认证 `9200`，系统 `9201`，代码生成 `9202`，数据源 `9204`，XXL-JOB `9205`，文件 `9300`，监控 `9100`。
+本地常用端口：网关 `8080`，前端开发 `8088`，认证 `9200`，系统 `9201`，代码生成 `9202`，数据源 `9204`，XXL-JOB `9205`，即时通讯 `9206`，文件 `9300`，监控 `9100`。
 
 ## 致谢
 

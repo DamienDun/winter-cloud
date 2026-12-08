@@ -9,7 +9,26 @@ const CompressionPlugin = require('compression-webpack-plugin')
 
 const name = process.env.VUE_APP_TITLE || '若依管理系统' // 网页标题
 
-const port = process.env.port || process.env.npm_config_port || 80 // 端口
+// 开发端口：避免默认 80（Windows 常需管理员且易触发 sockjs ECONNRESET）
+const port = process.env.port || process.env.npm_config_port || 8088
+
+// Windows + 代理/WebSocket 断连时，未捕获的 ECONNRESET 会直接打崩 vue-cli-service
+const ignoreSocketCodes = new Set(['ECONNRESET', 'EPIPE', 'ECONNABORTED', 'ETIMEDOUT'])
+process.on('uncaughtException', (err) => {
+  if (err && ignoreSocketCodes.has(err.code)) {
+    console.warn('[devServer] ignored socket error:', err.code)
+    return
+  }
+  throw err
+})
+process.on('unhandledRejection', (reason) => {
+  const code = reason && reason.code
+  if (ignoreSocketCodes.has(code)) {
+    console.warn('[devServer] ignored rejection:', code)
+    return
+  }
+  console.warn('[devServer] unhandledRejection:', reason)
+})
 
 // vue.config.js 配置说明
 //官方vue.config.js 参考文档 https://cli.vuejs.org/zh/config/#css-loaderoptions
@@ -28,16 +47,36 @@ module.exports = {
   transpileDependencies: ['quill'],
   // webpack-dev-server 相关配置
   devServer: {
-    host: '0.0.0.0',
+    // 用 127.0.0.1，避免 localhost 解析到 IPv6 (::1) 导致异常断连
+    host: '127.0.0.1',
     port: port,
     open: true,
+    hot: true,
+    // 使用原生 ws，比默认 sockjs 更稳（WDS 3.11+）
+    transportMode: 'ws',
+    sockHost: '127.0.0.1',
+    sockPort: port,
     proxy: {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
       [process.env.VUE_APP_BASE_API]: {
-        target: `http://localhost:8080`,
+        target: `http://127.0.0.1:8080`,
         changeOrigin: true,
+        ws: true,
         pathRewrite: {
           ['^' + process.env.VUE_APP_BASE_API]: ''
+        },
+        // 网关未启动或 WS 被对端重置时，避免错误冒泡打崩整个前端进程
+        onError(err, req, res) {
+          console.warn('[proxy]', (err && err.code) || err)
+          if (res && !res.headersSent) {
+            res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' })
+            res.end('Bad Gateway (proxy)')
+          }
+        },
+        onProxyReqWs(proxyReq, req, socket) {
+          socket.on('error', (err) => {
+            console.warn('[proxy-ws]', (err && err.code) || err)
+          })
         }
       }
     },

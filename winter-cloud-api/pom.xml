@@ -11,6 +11,7 @@
     <modules>
         <module>winter-cloud-api-system</module>
         <module>winter-cloud-api-xxljob</module>
+        <module>winter-cloud-api-chat</module>
     </modules>
 
     <artifactId>winter-cloud-api</artifactId>

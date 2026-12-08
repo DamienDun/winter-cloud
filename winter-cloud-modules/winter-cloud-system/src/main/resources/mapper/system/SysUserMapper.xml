@@ -126,6 +126,30 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		where u.user_name = #{userName} and u.del_flag = '0'
 	</select>
 
+	<!-- IM找人：ID精确、账号精确、昵称模糊；无数据权限过滤，最多20条 -->
+	<select id="selectChatSearchUsers" resultMap="SysUserResult">
+		select u.user_id, u.dept_id, u.nick_name, u.user_name, u.avatar, u.sex, u.status, u.del_flag, d.dept_name, d.leader
+		from sys_user u
+		left join sys_dept d on u.dept_id = d.dept_id
+		where u.del_flag = '0'
+		  and u.status = '0'
+		  and (
+		    u.user_name = #{keyword}
+		    or u.nick_name like concat('%', #{keyword}, '%')
+		    <if test="exactId != null">
+		      or u.user_id = #{exactId}
+		    </if>
+		  )
+		order by
+		  case
+		    when #{exactId} is not null and u.user_id = #{exactId} then 0
+		    when u.user_name = #{keyword} then 1
+		    else 2
+		  end,
+		  u.user_id asc
+		limit 20
+	</select>
+
 	<select id="selectUserById" parameterType="Long" resultMap="SysUserResult">
 		<include refid="selectUserVo"/>
 		where u.user_id = #{userId}

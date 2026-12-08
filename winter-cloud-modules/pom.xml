@@ -14,6 +14,7 @@
         <module>winter-cloud-file</module>
         <module>winter-cloud-datasource</module>
         <module>winter-cloud-xxljob</module>
+        <module>winter-cloud-chat</module>
     </modules>
 
     <artifactId>winter-cloud-modules</artifactId>
