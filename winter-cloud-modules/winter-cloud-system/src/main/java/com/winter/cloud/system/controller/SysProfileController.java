@@ -1,16 +1,5 @@
 package com.winter.cloud.system.controller;
 
-import java.util.Arrays;
-import java.util.Map;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 import com.winter.cloud.common.core.domain.R;
 import com.winter.cloud.common.core.utils.DateUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
@@ -29,6 +18,12 @@ import com.winter.cloud.system.api.model.LoginUser;
 import com.winter.cloud.system.service.ISysUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Arrays;
+import java.util.Map;
 
 /**
  * 个人信息 业务处理
@@ -144,7 +139,7 @@ public class SysProfileController extends BaseController
             {
                 return error("文件格式不正确，请上传" + Arrays.toString(MimeTypeUtils.IMAGE_EXTENSION) + "格式");
             }
-            R<SysFile> fileResult = remoteFileService.upload(file);
+            R<SysFile> fileResult = remoteFileService.upload(file, Boolean.FALSE, null, null, Boolean.FALSE, null);
             if (StringUtils.isNull(fileResult) || StringUtils.isNull(fileResult.getData()))
             {
                 return error("文件服务异常，请联系管理员");

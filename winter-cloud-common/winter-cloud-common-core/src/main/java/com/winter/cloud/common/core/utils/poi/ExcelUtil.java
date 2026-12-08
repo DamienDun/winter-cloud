@@ -24,6 +24,7 @@ import org.apache.poi.util.IOUtils;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFClientAnchor;
 import org.apache.poi.xssf.usermodel.XSSFDataValidation;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -537,16 +538,34 @@ public class ExcelUtil<T> {
      */
     public void exportExcelStream(HttpServletResponse response, ExcelDataProvider<T> dataProvider, String sheetName,
                                   String title, int fetchSize) {
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        response.addHeader(Constants.RESP_ACCESS_CONTROL_EXPOSE_HEADERS, Constants.RESP_HEADER_CODE);
+        response.addHeader(Constants.RESP_HEADER_CODE, String.valueOf(HttpStatus.SUCCESS));
+        try {
+            exportExcelStream(response.getOutputStream(), dataProvider, sheetName, title, fetchSize);
+        } catch (UtilException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("流式导出Excel异常", e);
+            throw new UtilException("导出Excel失败，请联系网站管理员！");
+        }
+    }
+
+    /**
+     * 流式导出到输出流（可用于异步落盘），分页取数 + SXSSF。
+     */
+    public void exportExcelStream(java.io.OutputStream outputStream, ExcelDataProvider<T> dataProvider, String sheetName,
+                                  String title, int fetchSize) {
+        if (outputStream == null) {
+            throw new UtilException("导出输出流不能为空");
+        }
         if (dataProvider == null) {
             throw new UtilException("流式导出数据提供者不能为空");
         }
         if (fetchSize <= 0) {
             throw new UtilException("流式导出每页条数必须大于0");
         }
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setCharacterEncoding("utf-8");
-        response.addHeader(Constants.RESP_ACCESS_CONTROL_EXPOSE_HEADERS, Constants.RESP_HEADER_CODE);
-        response.addHeader(Constants.RESP_HEADER_CODE, String.valueOf(HttpStatus.SUCCESS));
         this.init(Collections.emptyList(), sheetName, title, Type.EXPORT);
         if (isSubList()) {
             throw new UtilException("流式导出不支持含子列表的实体，请使用普通导出方法");
@@ -574,8 +593,8 @@ public class ExcelUtil<T> {
                 pageNum++;
             }
             addStatisticsRow();
-            wb.write(response.getOutputStream());
-            response.getOutputStream().flush();
+            wb.write(outputStream);
+            outputStream.flush();
         } catch (UtilException e) {
             throw e;
         } catch (Exception e) {
@@ -602,7 +621,8 @@ public class ExcelUtil<T> {
             throw new UtilException("多Sheet导出数据不能为空");
         }
         try {
-            this.wb = new SXSSFWorkbook(500);
+            // 使用 XSSF：部分终端环境会透明加密磁盘上的 .xlsx，SXSSF 写临时模板再回读会 ZipException
+            this.wb = new XSSFWorkbook();
             this.styles = createStyles(wb);
             int wholeSheetNo = 0;
             for (ExcelExp excelExp : excelExpList) {
@@ -1545,10 +1565,12 @@ public class ExcelUtil<T> {
     }
 
     /**
-     * 创建一个工作簿
+     * 创建一个工作簿。
+     * <p>使用 XSSF 而非 SXSSF：SXSSF 落盘临时 .xlsx 后再 Zip 回读；
+     * 若运行环境对 .xlsx 做透明加密，会触发 ZipException: Archive is not a ZIP archive。</p>
      */
     public void createWorkbook() {
-        this.wb = new SXSSFWorkbook(500);
+        this.wb = new XSSFWorkbook();
         this.sheet = wb.createSheet();
         wb.setSheetName(0, sheetName);
         this.styles = createStyles(wb);

@@ -26,6 +26,9 @@
         <el-button type="primary" plain icon="el-icon-upload2" size="mini" @click="goUpload">上传文件</el-button>
       </el-col>
       <el-col :span="1.5">
+        <el-button type="warning" plain icon="el-icon-download" size="mini" :loading="exporting" @click="handleExport">导出</el-button>
+      </el-col>
+      <el-col :span="1.5">
         <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete">删除</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" />
@@ -115,7 +118,14 @@
 </template>
 
 <script>
-import { listResourceFile, getResourceFile, delResourceFile } from '@/api/file/resource'
+import {
+  listResourceFile,
+  getResourceFile,
+  delResourceFile,
+  exportResourceFile,
+  getResourceFileExportTask,
+  downloadResourceFileExport
+} from '@/api/file/resource'
 import FilePreview from '@/components/FilePreview'
 
 export default {
@@ -131,6 +141,8 @@ export default {
       multiple: true,
       open: false,
       form: null,
+      exporting: false,
+      exportPollTimer: null,
       fileTypeOptions: [
         { value: 0, label: '其他' },
         { value: 1, label: '图片' },
@@ -155,6 +167,9 @@ export default {
   },
   created() {
     this.getList()
+  },
+  beforeDestroy() {
+    this.clearExportPoll()
   },
   methods: {
     getList() {
@@ -193,6 +208,65 @@ export default {
     },
     goUpload() {
       this.$router.push('/file/upload')
+    },
+    /** 异步导出：按当前筛选条件导出全部匹配数据 */
+    handleExport() {
+      if (this.exporting) {
+        return
+      }
+      const query = { ...this.queryParams }
+      delete query.pageNum
+      delete query.pageSize
+      this.exporting = true
+      exportResourceFile(query).then(res => {
+        const task = res.data || {}
+        const taskId = task.taskId
+        if (!taskId) {
+          this.exporting = false
+          this.$modal.msgError('导出任务创建失败')
+          return
+        }
+        this.$modal.msgSuccess('已提交导出任务，请稍候…')
+        this.pollExportTask(taskId, task.fileName)
+      }).catch(() => {
+        this.exporting = false
+      })
+    },
+    pollExportTask(taskId, fileName) {
+      this.clearExportPoll()
+      const tick = () => {
+        getResourceFileExportTask(taskId).then(res => {
+          const task = res.data || {}
+          const status = task.status
+          if (status === 'SUCCESS') {
+            this.clearExportPoll()
+            downloadResourceFileExport(taskId, task.fileName || fileName).then(() => {
+              this.$modal.msgSuccess('导出完成')
+            }).finally(() => {
+              this.exporting = false
+            })
+            return
+          }
+          if (status === 'FAILED' || status === 'CANCELLED') {
+            this.clearExportPoll()
+            this.exporting = false
+            this.$modal.msgError(task.errorMsg || '导出失败')
+            return
+          }
+          // PENDING / RUNNING：继续轮询
+        }).catch(() => {
+          this.clearExportPoll()
+          this.exporting = false
+        })
+      }
+      tick()
+      this.exportPollTimer = setInterval(tick, 1500)
+    },
+    clearExportPoll() {
+      if (this.exportPollTimer) {
+        clearInterval(this.exportPollTimer)
+        this.exportPollTimer = null
+      }
     },
     handleView(row) {
       getResourceFile(row.id).then(res => {

@@ -96,6 +96,12 @@
             <artifactId>webp-imageio</artifactId>
         </dependency>
 
+        <!-- 异步/同步 Excel 导出公共组件 -->
+        <dependency>
+            <groupId>com.winter</groupId>
+            <artifactId>winter-cloud-common-export</artifactId>
+        </dependency>
+
         <!-- Redis：大文件分片分布式锁依赖 Redisson -->
         <dependency>
             <groupId>com.winter</groupId>

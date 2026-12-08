@@ -1,6 +1,7 @@
 package com.winter.cloud.file.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.mybatis.domain.entity.DefaultBaseEntity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -46,4 +47,27 @@ public class ResourceFile extends DefaultBaseEntity {
 
     /** 桶名 */
     private String bucketName;
+
+    /**
+     * 兼容旧上传响应字段 {@code url}（与 path 同义）。
+     * ImageUpload / Feign SysFile 等仍读取 data.url。
+     */
+    public String getUrl() {
+        return this.path;
+    }
+
+    /**
+     * 兼容旧上传响应字段 {@code name}（优先原始文件名）。
+     */
+    public String getName() {
+        if (StringUtils.isNotEmpty(this.originName)) {
+            return this.originName;
+        }
+        if (StringUtils.isEmpty(this.path)) {
+            return null;
+        }
+        String p = this.path.replace('\\', '/');
+        int idx = p.lastIndexOf('/');
+        return idx >= 0 ? p.substring(idx + 1) : p;
+    }
 }

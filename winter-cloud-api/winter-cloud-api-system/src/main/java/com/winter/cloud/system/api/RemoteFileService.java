@@ -1,5 +1,7 @@
 package com.winter.cloud.system.api;
 
+import com.winter.cloud.common.core.constant.ServiceNameConstants;
+import com.winter.cloud.common.core.domain.R;
 import com.winter.cloud.system.api.domain.SysFile;
 import com.winter.cloud.system.api.factory.RemoteFileFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -9,8 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
-import com.winter.cloud.common.core.constant.ServiceNameConstants;
-import com.winter.cloud.common.core.domain.R;
 
 /**
  * 文件服务
@@ -18,16 +18,18 @@ import com.winter.cloud.common.core.domain.R;
  * @author ruoyi
  */
 @FeignClient(contextId = "remoteFileService", value = ServiceNameConstants.FILE_SERVICE, fallbackFactory = RemoteFileFallbackFactory.class)
-public interface RemoteFileService
-{
+public interface RemoteFileService {
+
     /**
-     * 上传文件
-     *
-     * @param file 文件信息
-     * @return 结果
+     * 上传文件。encrypt/module/uploadFolderPath/watermark/persistRecord 绑定 file 服务 {@code FileUploadInput}。
      */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public R<SysFile> upload(@RequestPart(value = "file") MultipartFile file);
+    R<SysFile> upload(@RequestPart(value = "file") MultipartFile file,
+                      @RequestParam(value = "encrypt", required = false) Boolean encrypt,
+                      @RequestParam(value = "module", required = false) String module,
+                      @RequestParam(value = "uploadFolderPath", required = false) String uploadFolderPath,
+                      @RequestParam(value = "watermark", required = false) Boolean watermark,
+                      @RequestParam(value = "persistRecord", required = false) Boolean persistRecord);
 
     /**
      * 删除文件
@@ -36,5 +38,5 @@ public interface RemoteFileService
      * @return 结果
      */
     @DeleteMapping(value = "/delete", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
-    public R<Boolean> delete(@RequestParam("fileUrl") String fileUrl);
+    R<Boolean> delete(@RequestParam("fileUrl") String fileUrl);
 }

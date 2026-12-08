@@ -49,6 +49,7 @@ com.winter.cloud
 │       └── winter-cloud-file-storage           // 文件存储（MinIO 等）
 │       └── winter-cloud-dingtalk               // 钉钉集成
 │       └── winter-cloud-web                    // Web 通用处理
+│       └── winter-cloud-common-export          // Excel 同步/异步导出公共组件
 ├── winter-cloud-modules            // 业务服务
 │       └── winter-cloud-system                 // 系统管理 [9201]
 │       └── winter-cloud-gen                    // 代码生成 [9202]
@@ -110,6 +111,7 @@ com.winter.cloud
 9. **其他通用组件**
    - MyBatis-Plus 封装、钉钉集成、统一 Web 响应处理
    - 分页对象 `TableDataInfo.total` 统一为 `int`，并提供 Map/PageHelper 组装方法
+   - **Excel 导出**（`winter-cloud-common-export`）：实现 `ExportHandler` 即可复用；按预估行数自动同步/异步，任务进度存 Redis，文件本地落盘后下载。配置前缀 `winter.export.*`（如 `sync-max-rows`、`file-dir`）
 
 10. **即时通讯**（`winter-cloud-chat`）
    - WebSocket 实时通道（经网关 `/chat/ws?token=`），Redis Pub/Sub 多实例扇出
@@ -124,7 +126,7 @@ com.winter.cloud
 | 包名 / 工程名 | `com.winter.cloud` / Winter-Cloud |
 | 定时任务 | 去掉 Quartz `winter-cloud-job`，统一使用 XXL-JOB |
 | 新增业务 | 数据源管理、API/WebService 同步作业、XXL-JOB 内嵌管理端、即时通讯 |
-| 新增组件 | `api-xxljob`、`api-chat`、`common-mybatis`、`file-storage`、`dingtalk`、`web` 等 |
+| 新增组件 | `api-xxljob`、`api-chat`、`common-mybatis`、`common-export`、`file-storage`、`dingtalk`、`web` 等 |
 | 配置 | Nacos 中按 `winter-*-dev.yml` 管理各服务配置 |
 
 现网清理 Quartz 残留可参考：`sql/remove_winter_job.sql`。

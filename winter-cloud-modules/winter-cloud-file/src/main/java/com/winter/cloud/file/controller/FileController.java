@@ -7,13 +7,17 @@ import com.winter.cloud.common.core.utils.file.FileUtils;
 import com.winter.cloud.common.core.web.controller.BaseController;
 import com.winter.cloud.common.core.web.domain.AjaxResult;
 import com.winter.cloud.common.core.web.page.TableDataInfo;
+import com.winter.cloud.common.export.domain.ExportTaskInfo;
+import com.winter.cloud.common.export.service.ExportFacade;
+import com.winter.cloud.common.export.web.ExportTaskSupport;
+import com.winter.cloud.common.security.utils.SecurityUtils;
 import com.winter.cloud.file.domain.dto.FileDownloadZipInput;
 import com.winter.cloud.file.domain.dto.FileDownloadZipSpecifyNameInput;
 import com.winter.cloud.file.domain.dto.FileUploadInput;
 import com.winter.cloud.file.domain.entity.ResourceFile;
+import com.winter.cloud.file.export.ResourceFileExportHandler;
 import com.winter.cloud.file.service.IFileService;
 import com.winter.cloud.file.service.IResourceFileService;
-import com.winter.cloud.system.api.domain.SysFile;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
@@ -48,6 +52,9 @@ public class FileController extends BaseController {
     @Autowired
     private IResourceFileService resourceFileService;
 
+    @Autowired
+    private ExportFacade exportFacade;
+
     /**
      * 资源文件分页列表
      */
@@ -57,6 +64,35 @@ public class FileController extends BaseController {
         startPage();
         List<ResourceFile> list = resourceFileService.selectResourceFileList(query);
         return getDataTable(list);
+    }
+
+    /**
+     * 资源文件异步导出（按当前筛选条件导出全部匹配记录）
+     */
+    @Operation(summary = "资源文件异步导出")
+    @PostMapping("/export")
+    public AjaxResult export(@RequestBody(required = false) ResourceFile query) {
+        ExportTaskInfo task = exportFacade.submitAsync(
+                ResourceFileExportHandler.BIZ_TYPE, query == null ? new ResourceFile() : query, SecurityUtils.getUserId());
+        return ExportTaskSupport.taskAjax(task);
+    }
+
+    /**
+     * 查询导出任务进度
+     */
+    @Operation(summary = "资源文件导出任务进度")
+    @GetMapping("/export/task/{taskId}")
+    public AjaxResult exportTask(@PathVariable("taskId") String taskId) {
+        return ExportTaskSupport.taskAjax(exportFacade.getTask(taskId));
+    }
+
+    /**
+     * 下载已完成的导出文件
+     */
+    @Operation(summary = "资源文件导出文件下载")
+    @GetMapping("/export/download/{taskId}")
+    public void exportDownload(@PathVariable("taskId") String taskId, HttpServletResponse response) {
+        ExportTaskSupport.download(exportFacade, taskId, SecurityUtils.getUserId(), response);
     }
 
     /**
@@ -104,17 +140,14 @@ public class FileController extends BaseController {
 
     /**
      * 文件上传（对齐 portal CommonController：encrypt/watermark/module/fileMd5 等）
-     * Feign 仅传 file 时其余字段走默认值（encrypt=true，watermark 读系统参数）
+     * Feign 仅传 file 时其余字段走默认值（encrypt=true，watermark 读系统参数）。
+     * 返回 ResourceFile；JSON 仍带 url/name 兼容旧前端与 SysFile 反序列化。
      */
     @Operation(summary = "上传文件")
     @PostMapping("upload")
-    public R<SysFile> upload(@Valid FileUploadInput input) {
+    public R<ResourceFile> upload(@Valid FileUploadInput input) {
         try {
-            ResourceFile resourceFile = fileService.uploadFile(input);
-            SysFile sysFile = new SysFile();
-            sysFile.setName(FileUtils.getName(resourceFile.getPath()));
-            sysFile.setUrl(resourceFile.getPath());
-            return R.ok(sysFile);
+            return R.ok(fileService.uploadFile(input));
         } catch (Exception e) {
             log.error("上传文件失败", e);
             return R.fail(e.getMessage());

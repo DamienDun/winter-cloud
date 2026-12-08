@@ -16,6 +16,11 @@ public interface IResourceFileService {
     List<ResourceFile> selectResourceFileList(ResourceFile query);
 
     /**
+     * 条件计数（导出预估行数，不受分页影响）
+     */
+    long countResourceFile(ResourceFile query);
+
+    /**
      * 详情
      */
     ResourceFile selectById(Long id);

@@ -45,4 +45,11 @@ public class FileUploadInput implements Serializable {
      */
     @Schema(description = "图片是否加水印；不传则读系统参数 sys.upload.picWatermark")
     private Boolean watermark;
+
+    /**
+     * 是否写入 fs_resource_file。
+     * 导出等临时对象应置 false：只落对象存储，下载后删除，避免污染资源表。
+     */
+    @Schema(description = "是否持久化资源记录，默认 true；临时文件传 false")
+    private boolean persistRecord = true;
 }

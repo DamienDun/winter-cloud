@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.winter.cloud.common.export.config.RemoteExportObjectStoreAutoConfiguration,\
+com.winter.cloud.common.export.config.ExportAutoConfiguration

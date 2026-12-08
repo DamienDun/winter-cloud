@@ -681,7 +681,7 @@ public class ChatService {
             for (Long mid : invitedIds) {
                 names.add(displayUserName(mid));
             }
-            Map<String, Object> extra = buildInviteExtra(invitedIds);
+            Map<String, Object> extra = buildInviteExtra(invitedIds, names);
             sendSystemMessage(c.getId(), userId,
                     creator + " 邀请 " + String.join("、", names) + " 加入了群聊", extra);
         }
@@ -830,7 +830,7 @@ public class ChatService {
             }
         }
         if (!addedIds.isEmpty()) {
-            Map<String, Object> extra = buildInviteExtra(addedIds);
+            Map<String, Object> extra = buildInviteExtra(addedIds, addedNames);
             sendSystemMessage(conversationId, opId,
                     displayUserName(opId) + " 邀请 " + String.join("、", addedNames) + " 加入了群聊", extra);
         }
@@ -844,10 +844,12 @@ public class ChatService {
     }
 
     /**
-     * 撤销拉人：邀请人在时限内可撤销，将被邀请人移出群聊（微信同款）。
+     * 撤销拉人：邀请人在时限内可按人撤销（多人邀请时前端传入选中的 userIds）。
+     *
+     * @param targetUserIds 要撤销的被邀请人；空则表示撤销当前仍可撤销的全部剩余人员
      */
     @Transactional(rollbackFor = Exception.class)
-    public ChatImMessage revokeInvite(Long msgId) {
+    public ChatImMessage revokeInvite(Long msgId, List<Long> targetUserIds) {
         Long userId = SecurityUtils.getUserId();
         ChatImMessage msg = messageMapper.selectById(msgId);
         if (msg == null) {
@@ -866,7 +868,7 @@ public class ChatService {
             throw new ServiceException("不是可撤销的邀请消息");
         }
         if (Boolean.TRUE.equals(extra.get("revoked")) || "true".equals(String.valueOf(extra.get("revoked")))) {
-            throw new ServiceException("邀请已撤销");
+            throw new ServiceException("邀请已全部撤销");
         }
         if (msg.getGmtCreate() != null) {
             long diff = (System.currentTimeMillis() - msg.getGmtCreate().getTime()) / 1000;
@@ -884,14 +886,45 @@ public class ChatService {
             }
         }
         List<Long> invitedIds = parseLongList(extra.get("invitedUserIds"));
+        List<Long> alreadyRevoked = parseLongList(extra.get("revokedUserIds"));
+        Set<Long> alreadySet = new LinkedHashSet<>(alreadyRevoked);
+        // 尚未撤销的被邀请人
+        List<Long> remainIds = new ArrayList<>();
+        for (Long uid : invitedIds) {
+            if (uid != null && !alreadySet.contains(uid)) {
+                remainIds.add(uid);
+            }
+        }
+        if (remainIds.isEmpty()) {
+            throw new ServiceException("邀请已全部撤销");
+        }
+        // 指定撤销对象；未传则撤销全部剩余
+        Set<Long> wantSet;
+        if (targetUserIds == null || targetUserIds.isEmpty()) {
+            wantSet = new LinkedHashSet<>(remainIds);
+        } else {
+            wantSet = new LinkedHashSet<>();
+            for (Long uid : targetUserIds) {
+                if (uid != null && remainIds.contains(uid)) {
+                    wantSet.add(uid);
+                }
+            }
+            if (wantSet.isEmpty()) {
+                throw new ServiceException("请选择要撤销的成员");
+            }
+        }
         List<Long> revokedIds = new ArrayList<>();
         List<String> revokedNames = new ArrayList<>();
-        for (Long uid : invitedIds) {
-            if (uid == null || uid.equals(userId)) {
+        for (Long uid : wantSet) {
+            if (uid.equals(userId)) {
                 continue;
             }
             ChatImConversationMember target = getMember(msg.getConversationId(), uid);
             if (target == null) {
+                // 已不在群：仍记入已撤销，避免「撤销」入口一直可点
+                alreadySet.add(uid);
+                revokedIds.add(uid);
+                revokedNames.add(resolveInviteName(extra, invitedIds, uid));
                 continue;
             }
             // 仅移出仍为普通成员的账号，避免误伤已升管理员/群主
@@ -899,18 +932,40 @@ public class ChatService {
                 continue;
             }
             memberMapper.physicalDeleteById(target.getId());
+            alreadySet.add(uid);
             revokedIds.add(uid);
-            revokedNames.add(displayUserName(uid));
+            revokedNames.add(resolveInviteName(extra, invitedIds, uid));
             pushService.clearUnread(msg.getConversationId(), uid);
         }
         if (revokedNames.isEmpty()) {
             throw new ServiceException("没有可撤销的成员（可能已退群或角色已变更）");
         }
-        extra.put("revoked", true);
+        List<Long> revokedList = new ArrayList<>(alreadySet);
+        extra.put("revokedUserIds", revokedList);
         extra.put("revokedAt", System.currentTimeMillis());
-        extra.put("revokedUserIds", revokedIds);
+
+        // 剩余仍算「有效邀请」的人
+        List<Long> stillIds = new ArrayList<>();
+        List<String> stillNames = new ArrayList<>();
+        for (Long uid : invitedIds) {
+            if (uid == null || alreadySet.contains(uid)) {
+                continue;
+            }
+            stillIds.add(uid);
+            stillNames.add(resolveInviteName(extra, invitedIds, uid));
+        }
+        boolean allDone = stillIds.isEmpty();
+        extra.put("revoked", allDone);
+        if (allDone) {
+            msg.setContent(displayUserName(userId) + " 撤销了对 " + String.join("、", revokedNames) + " 的邀请");
+        } else {
+            // 部分撤销：更新邀请文案为剩余成员，并保留撤销入口
+            msg.setContent(displayUserName(userId) + " 邀请 " + String.join("、", stillNames) + " 加入了群聊");
+            // 同步剩余名单，方便前端勾选
+            extra.put("activeInvitedUserIds", stillIds);
+            extra.put("activeInvitedNames", stillNames);
+        }
         msg.setExtraJson(JSON.toJSONString(extra));
-        msg.setContent(displayUserName(userId) + " 撤销了对 " + String.join("、", revokedNames) + " 的邀请");
         messageMapper.updateById(msg);
 
         // 同步会话摘要
@@ -920,7 +975,7 @@ public class ChatService {
                 .set(ChatImConversation::getLastMsgContent, msg.getContent())
                 .set(ChatImConversation::getLastMsgTime, new Date()));
 
-        List<Long> userIds = memberMapper.selectList(new LambdaQueryWrapper<ChatImConversationMember>()
+        List<Long> memberIds = memberMapper.selectList(new LambdaQueryWrapper<ChatImConversationMember>()
                         .eq(ChatImConversationMember::getConversationId, msg.getConversationId()))
                 .stream().map(ChatImConversationMember::getUserId).collect(Collectors.toList());
         WsEnvelope env = new WsEnvelope();
@@ -929,24 +984,82 @@ public class ChatService {
         env.setConversationId(msg.getConversationId());
         env.setMessage(msg);
         String payload = JSON.toJSONString(env);
-        for (Long uid : userIds) {
+        for (Long uid : memberIds) {
             pushService.deliver(uid, payload);
         }
         // 被移出的人也通知一下，前端可刷新会话列表
         for (Long uid : revokedIds) {
-            if (!userIds.contains(uid)) {
+            if (!memberIds.contains(uid)) {
                 pushService.deliver(uid, payload);
             }
         }
         return msg;
     }
 
-    private Map<String, Object> buildInviteExtra(List<Long> invitedIds) {
-        Map<String, Object> extra = new HashMap<>(4);
+    private Map<String, Object> buildInviteExtra(List<Long> invitedIds, List<String> invitedNames) {
+        Map<String, Object> extra = new HashMap<>(6);
         extra.put("sysType", "invite");
         extra.put("invitedUserIds", invitedIds);
+        if (invitedNames != null) {
+            extra.put("invitedNames", invitedNames);
+        }
         extra.put("revokeWindowSeconds", chatProperties.getRecallWindowSeconds());
         return extra;
+    }
+
+    /** 按邀请名单解析展示名；缺省再查用户名 */
+    private String resolveInviteName(Map<String, Object> extra, List<Long> invitedIds, Long userId) {
+        if (userId == null) {
+            return "";
+        }
+        List<String> names = parseStringList(extra == null ? null : extra.get("invitedNames"));
+        if (invitedIds != null && names != null && !names.isEmpty()) {
+            int idx = invitedIds.indexOf(userId);
+            if (idx >= 0 && idx < names.size() && StringUtils.isNotEmpty(names.get(idx))) {
+                return names.get(idx);
+            }
+        }
+        return displayUserName(userId);
+    }
+
+    private List<String> parseStringList(Object raw) {
+        List<String> list = new ArrayList<>();
+        if (raw == null) {
+            return list;
+        }
+        if (raw instanceof Collection) {
+            for (Object o : (Collection<?>) raw) {
+                if (o != null && StringUtils.isNotEmpty(String.valueOf(o))) {
+                    list.add(String.valueOf(o));
+                }
+            }
+            return list;
+        }
+        String s = String.valueOf(raw).trim();
+        if (s.isEmpty()) {
+            return list;
+        }
+        if (s.startsWith("[")) {
+            try {
+                List<?> arr = JSON.parseArray(s);
+                if (arr != null) {
+                    for (Object o : arr) {
+                        if (o != null && StringUtils.isNotEmpty(String.valueOf(o))) {
+                            list.add(String.valueOf(o));
+                        }
+                    }
+                }
+                return list;
+            } catch (Exception ignored) {
+                // fall through
+            }
+        }
+        for (String part : s.split("[,，、]")) {
+            if (StringUtils.isNotEmpty(part.trim())) {
+                list.add(part.trim());
+            }
+        }
+        return list;
     }
 
     private Map<String, Object> parseExtraMap(String extraJson) {
@@ -1678,10 +1791,13 @@ public class ChatService {
             }
         }
         pushService.incrMsgMetric();
+        // 普通消息排除发送者（前端发送成功后本地已 append）；系统消息需推给本人，
+        // 否则拉人/踢人等经群面板操作时，操作者聊天框收不到刷新。
+        Long excludePushUserId = ChatConstants.CONTENT_SYSTEM.equals(contentType) ? null : userId;
         if (userIds.size() >= chatProperties.getAsyncFanoutThreshold()) {
-            pushService.asyncFanout(userIds, msg, userId);
+            pushService.asyncFanout(userIds, msg, excludePushUserId);
         } else {
-            pushService.pushMessageToUsers(userIds, msg, userId);
+            pushService.pushMessageToUsers(userIds, msg, excludePushUserId);
         }
         // @ 提醒：会话列表「有人@我」+ 单独推送提示
         if (!mentionTargets.isEmpty()) {

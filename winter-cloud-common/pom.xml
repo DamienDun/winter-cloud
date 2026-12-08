@@ -22,6 +22,7 @@
         <module>winter-cloud-file-storage</module>
         <module>winter-cloud-dingtalk</module>
         <module>winter-cloud-web</module>
+        <module>winter-cloud-common-export</module>
     </modules>
 
     <artifactId>winter-cloud-common</artifactId>

@@ -35,6 +35,18 @@ public class ResourceFileServiceImpl implements IResourceFileService {
 
     @Override
     public List<ResourceFile> selectResourceFileList(ResourceFile query) {
+        LambdaQueryWrapper<ResourceFile> wrapper = buildQueryWrapper(query);
+        wrapper.orderByDesc(ResourceFile::getGmtCreate);
+        return resourceFileMapper.selectList(wrapper);
+    }
+
+    @Override
+    public long countResourceFile(ResourceFile query) {
+        return resourceFileMapper.selectCount(buildQueryWrapper(query));
+    }
+
+    /** 列表与导出共用同一套筛选条件 */
+    private LambdaQueryWrapper<ResourceFile> buildQueryWrapper(ResourceFile query) {
         LambdaQueryWrapper<ResourceFile> wrapper = Wrappers.lambdaQuery(ResourceFile.class);
         if (query != null) {
             wrapper.like(StringUtils.isNotEmpty(query.getOriginName()), ResourceFile::getOriginName, query.getOriginName())
@@ -46,8 +58,7 @@ public class ResourceFileServiceImpl implements IResourceFileService {
                 .like(StringUtils.isNotEmpty(query.getPath()), ResourceFile::getPath, query.getPath())
                 .like(StringUtils.isNotEmpty(query.getRelativePath()), ResourceFile::getRelativePath, query.getRelativePath());
         }
-        wrapper.orderByDesc(ResourceFile::getGmtCreate);
-        return resourceFileMapper.selectList(wrapper);
+        return wrapper;
     }
 
     @Override

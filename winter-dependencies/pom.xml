@@ -425,6 +425,11 @@
             </dependency>
             <dependency>
                 <groupId>com.winter</groupId>
+                <artifactId>winter-cloud-common-export</artifactId>
+                <version>${winter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.winter</groupId>
                 <artifactId>winter-cloud-api-system</artifactId>
                 <version>${winter.version}</version>
             </dependency>

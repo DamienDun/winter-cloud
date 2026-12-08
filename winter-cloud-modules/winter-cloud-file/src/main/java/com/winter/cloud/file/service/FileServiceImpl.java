@@ -76,18 +76,21 @@ public class FileServiceImpl implements IFileService {
         String extension = FileTypeUtils.getExtension(file);
         ResourceFileTypeEnum fileType = ResourceFileTypeEnum.ofExtension(extension);
 
+        boolean persistRecord = input.isPersistRecord();
         String fileMd5 = input.getFileMd5();
-        if (StringUtils.isEmpty(fileMd5)) {
-            try (InputStream md5Stream = file.getInputStream()) {
-                fileMd5 = DigestUtils.md5Hex(md5Stream);
+        // 临时对象不落库：跳过 MD5 去重（避免误复用业务文件 URL）
+        if (persistRecord) {
+            if (StringUtils.isEmpty(fileMd5)) {
+                try (InputStream md5Stream = file.getInputStream()) {
+                    fileMd5 = DigestUtils.md5Hex(md5Stream);
+                }
             }
-        }
-
-        // 相同 MD5：累加上传次数与 module，避免重复写对象存储
-        ResourceFile exist = resourceFileService.queryByFileMd5(fileMd5);
-        if (exist != null && StringUtils.isNotEmpty(exist.getPath())) {
-            return resourceFileService.saveUploadRecord(file, exist.getPath(), exist.getRelativePath(),
-                    client.getChannelId(), client.getDefaultBucketName(), fileMd5, exist.getLength(), input.getModule());
+            // 相同 MD5：累加上传次数与 module，避免重复写对象存储
+            ResourceFile exist = resourceFileService.queryByFileMd5(fileMd5);
+            if (exist != null && StringUtils.isNotEmpty(exist.getPath())) {
+                return resourceFileService.saveUploadRecord(file, exist.getPath(), exist.getRelativePath(),
+                        client.getChannelId(), client.getDefaultBucketName(), fileMd5, exist.getLength(), input.getModule());
+            }
         }
 
         InputStream inputStream = null;
@@ -119,11 +122,34 @@ public class FileServiceImpl implements IFileService {
             log.info("文件上传成功[channel={}]: {}", client.getChannelId(), fileObject);
             String relativePath = fileObject.getUrl();
             Long length = fileObject.getFileInfo() == null ? file.getSize() : fileObject.getFileInfo().getLength();
+            if (!persistRecord) {
+                // 仅返回访问信息，不写 fs_resource_file（导出临时文件等）
+                return buildTransientRecord(file, fileObject.getAccessUrl(), relativePath,
+                        client.getChannelId(), client.getDefaultBucketName(), fileMd5, length,
+                        input.getModule(), fileType.getCode());
+            }
             return resourceFileService.saveUploadRecord(file, fileObject.getAccessUrl(), relativePath,
                     client.getChannelId(), client.getDefaultBucketName(), fileMd5, length, input.getModule());
         } finally {
             IOUtils.closeQuietly(inputStream);
         }
+    }
+
+    /** 构造不落库的上传响应（path/url 仍可用于下载与后续 delete） */
+    private ResourceFile buildTransientRecord(MultipartFile file, String accessUrl, String relativePath,
+                                              String channelId, String bucketName, String fileMd5, Long length,
+                                              String module, Integer fileType) {
+        ResourceFile entity = new ResourceFile();
+        entity.setOriginName(file == null ? null : file.getOriginalFilename());
+        entity.setFileType(fileType);
+        entity.setPath(accessUrl);
+        entity.setRelativePath(relativePath);
+        entity.setLength(length == null ? 0L : length);
+        entity.setFileMd5(fileMd5);
+        entity.setChannelId(channelId);
+        entity.setBucketName(bucketName);
+        entity.setModule(module);
+        return entity;
     }
 
     private String resolveObjectName(FileUploadInput input, MultipartFile file, String extension) {

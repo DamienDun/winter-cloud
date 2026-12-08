@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -97,10 +99,27 @@ public class ChatConversationController extends BaseController {
                 req == null ? null : req.getMembers()));
     }
 
-    /** 撤销拉人邀请（邀请人、时限内） */
+    /** 撤销拉人邀请（邀请人、时限内；可传 userIds 按人撤销） */
     @PostMapping("/group/invite/revoke/{msgId}")
-    public AjaxResult revokeInvite(@PathVariable Long msgId) {
-        return success(chatService.revokeInvite(msgId));
+    public AjaxResult revokeInvite(@PathVariable Long msgId, @RequestBody(required = false) Map<String, Object> body) {
+        List<Long> userIds = null;
+        if (body != null && body.get("userIds") != null) {
+            userIds = new ArrayList<>();
+            Object raw = body.get("userIds");
+            if (raw instanceof List) {
+                for (Object o : (List<?>) raw) {
+                    if (o == null) {
+                        continue;
+                    }
+                    try {
+                        userIds.add(Long.valueOf(String.valueOf(o)));
+                    } catch (Exception ignored) {
+                        // skip
+                    }
+                }
+            }
+        }
+        return success(chatService.revokeInvite(msgId, userIds));
     }
 
     /** 修改群资料 / 群管理开关 */

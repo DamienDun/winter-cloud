@@ -85,11 +85,12 @@ export function inviteMembers(conversationId, data) {
   })
 }
 
-// 撤销拉人邀请
-export function revokeInvite(msgId) {
+// 撤销拉人邀请（可传 userIds 按人撤销）
+export function revokeInvite(msgId, userIds) {
   return request({
     url: '/winter-chat/conversation/group/invite/revoke/' + msgId,
     method: 'post',
+    data: { userIds: userIds || [] },
     headers: chatWriteHeaders
   })
 }

@@ -666,6 +666,32 @@
       @deleted="onConversationRemoved"
     />
 
+    <!-- 多人邀请：勾选要撤销的成员 -->
+    <el-dialog
+      title="撤销邀请"
+      :visible.sync="inviteRevoke.visible"
+      width="400px"
+      append-to-body
+    >
+      <p class="invite-revoke-tip">请选择要移出本群的成员：</p>
+      <el-checkbox
+        :indeterminate="inviteRevokeIndeterminate"
+        v-model="inviteRevokeCheckAll"
+        @change="onInviteRevokeCheckAll"
+      >全选</el-checkbox>
+      <el-checkbox-group v-model="inviteRevoke.selected" class="invite-revoke-list" @change="onInviteRevokeSelectedChange">
+        <el-checkbox
+          v-for="u in inviteRevoke.candidates"
+          :key="u.userId"
+          :label="u.userId"
+        >{{ u.name }}</el-checkbox>
+      </el-checkbox-group>
+      <div slot="footer">
+        <el-button @click="inviteRevoke.visible = false">取消</el-button>
+        <el-button type="primary" :disabled="!inviteRevoke.selected.length" @click="confirmRevokeInvite">确定撤销</el-button>
+      </div>
+    </el-dialog>
+
     <chat-info-panel
       :visible.sync="chatInfoVisible"
       :item="current"
@@ -851,6 +877,9 @@ export default {
       readCursors: {},
       msgMenu: { visible: false, x: 0, y: 0, msg: null },
       convMenu: { visible: false, x: 0, y: 0, item: null },
+      // 撤销多人邀请时的勾选面板
+      inviteRevoke: { visible: false, msg: null, candidates: [], selected: [] },
+      inviteRevokeCheckAll: false,
       // 会话列表「折叠的聊天」展开状态
       foldExpanded: false,
       // 发送个人名片选人
@@ -900,6 +929,11 @@ export default {
     },
     multiSelectedCount() {
       return Object.keys(this.multiSelect.ids || {}).filter(k => this.multiSelect.ids[k]).length
+    },
+    inviteRevokeIndeterminate() {
+      const n = (this.inviteRevoke.selected || []).length
+      const t = (this.inviteRevoke.candidates || []).length
+      return n > 0 && n < t
     },
     forwardDialogTitle() {
       if (this.forwardMode === 'onebyone') return '逐条转发到'
@@ -1518,29 +1552,88 @@ export default {
         return {}
       }
     },
-    /** 邀请人可在时限内撤销拉人 */
+    /** 邀请人可在时限内撤销仍未撤销的被邀请人 */
     canRevokeInvite(m) {
       if (!m || m.contentType !== 'system' || m.msgStatus === 2) return false
       if (!this.isMine(m)) return false
       const extra = this.parseExtra(m)
       if (extra.sysType !== 'invite') return false
       if (extra.revoked === true || extra.revoked === 'true') return false
+      if (!this.listRevokableInvitees(m).length) return false
       const created = m.gmtCreate ? new Date(m.gmtCreate).getTime() : 0
       if (!created) return true
       const windowSec = Number(extra.revokeWindowSeconds) || 120
       return Date.now() - created <= windowSec * 1000
     },
+    /** 仍可撤销的被邀请人（原始名单减去已撤销） */
+    listRevokableInvitees(m) {
+      const extra = this.parseExtra(m)
+      const invited = (extra.activeInvitedUserIds && extra.activeInvitedUserIds.length)
+        ? extra.activeInvitedUserIds
+        : (extra.invitedUserIds || [])
+      const names = (extra.activeInvitedNames && extra.activeInvitedNames.length)
+        ? extra.activeInvitedNames
+        : (extra.invitedNames || [])
+      const revoked = (extra.revokedUserIds || []).map(id => String(id))
+      const list = []
+      invited.forEach((id, idx) => {
+        if (id == null) return
+        if (revoked.includes(String(id))) return
+        list.push({
+          userId: id,
+          name: names[idx] || ('用户' + id)
+        })
+      })
+      return list
+    },
     doRevokeInvite(m) {
       if (!m || !m.id) return
-      this.$confirm('撤销邀请后，对方将移出本群。确定撤销？', '撤销邀请', { type: 'warning' }).then(() => {
-        return revokeInvite(m.id).then(res => {
-          const updated = res.data || m
-          const idx = this.messages.findIndex(x => String(x.id) === String(m.id))
-          if (idx >= 0) this.$set(this.messages, idx, updated)
-          this.$message.success('已撤销邀请')
-          this.refreshConversations()
-        })
-      }).catch(() => {})
+      const candidates = this.listRevokableInvitees(m)
+      if (!candidates.length) {
+        this.$message.info('没有可撤销的成员')
+        return
+      }
+      // 仅一人：直接确认；多人：勾选后撤销
+      if (candidates.length === 1) {
+        const only = candidates[0]
+        this.$confirm('撤销后「' + only.name + '」将移出本群。确定撤销？', '撤销邀请', { type: 'warning' }).then(() => {
+          this.submitRevokeInvite(m, [only.userId])
+        }).catch(() => {})
+        return
+      }
+      this.inviteRevoke = {
+        visible: true,
+        msg: m,
+        candidates: candidates,
+        selected: candidates.map(c => c.userId)
+      }
+      this.inviteRevokeCheckAll = true
+    },
+    onInviteRevokeCheckAll(val) {
+      this.inviteRevoke.selected = val
+        ? this.inviteRevoke.candidates.map(c => c.userId)
+        : []
+    },
+    onInviteRevokeSelectedChange(val) {
+      const total = this.inviteRevoke.candidates.length
+      this.inviteRevokeCheckAll = total > 0 && (val || []).length === total
+    },
+    confirmRevokeInvite() {
+      const m = this.inviteRevoke.msg
+      const ids = this.inviteRevoke.selected || []
+      if (!m || !ids.length) return
+      this.submitRevokeInvite(m, ids).then(() => {
+        this.inviteRevoke.visible = false
+      })
+    },
+    submitRevokeInvite(m, userIds) {
+      return revokeInvite(m.id, userIds).then(res => {
+        const updated = res.data || m
+        const idx = this.messages.findIndex(x => String(x.id) === String(m.id))
+        if (idx >= 0) this.$set(this.messages, idx, updated)
+        this.$message.success('已撤销邀请')
+        this.refreshConversations()
+      })
     },
     // 微信：自己撤回的文本消息，短时间内可重新编辑
     canReEdit(m) {
@@ -2785,6 +2878,28 @@ export default {
     },
     onGroupChanged() {
       this.onChatSettingsChanged()
+      // 群面板操作（拉人/踢人等）产生的系统消息：WS 偶发延迟时，主动合并最新消息到当前聊天框
+      this.syncLatestMessages()
+    },
+    /** 拉取最近一页消息并按 id 去重追加，用于群操作后补齐系统消息 */
+    syncLatestMessages() {
+      const cid = this.currentId
+      if (!cid) return
+      historyMessages({
+        conversationId: cid,
+        limit: 30
+      }).then(res => {
+        if (String(this.currentId) !== String(cid)) return
+        const body = res.data || {}
+        const list = Array.isArray(body) ? body : (body.messages || [])
+        let added = 0
+        list.forEach(m => {
+          const before = this.messages.length
+          this.appendMsg(m)
+          if (this.messages.length > before) added++
+        })
+        if (added > 0) this.scrollBottom(true)
+      }).catch(() => {})
     },
     onGroupQuit() {
       this.leaveChat()
@@ -3369,6 +3484,21 @@ export default {
 .wx-reedit:hover {
   text-decoration: underline;
   color: #40a9ff;
+}
+.invite-revoke-tip {
+  margin: 0 0 12px;
+  color: #606266;
+  font-size: 13px;
+}
+.invite-revoke-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  max-height: 280px;
+  overflow: auto;
+}
+.invite-revoke-list .el-checkbox {
+  margin: 6px 0;
 }
 .wx-msg {
   display: flex;
