@@ -192,6 +192,10 @@ INSERT INTO sys_role_menu VALUES ('1', '2152');
 INSERT INTO sys_role_menu VALUES ('1', '2160');
 INSERT INTO sys_role_menu VALUES ('1', '2161');
 
+-- 已有库升级：取消作业日志导出权限
+DELETE FROM sys_role_menu WHERE menu_id = '2153';
+DELETE FROM sys_menu WHERE menu_id = '2153' OR perms = 'datasource:jobLog:export';
+
 
 -- ----------------------------
 -- API数据源（ds_api_datasource）

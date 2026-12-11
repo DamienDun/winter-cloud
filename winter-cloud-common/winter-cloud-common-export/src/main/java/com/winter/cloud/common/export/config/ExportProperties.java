@@ -1,5 +1,6 @@
 package com.winter.cloud.common.export.config;
 
+import com.winter.cloud.common.core.config.WinterConfig;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -8,26 +9,40 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "winter.export")
 public class ExportProperties {
 
-    /** 是否启用自动配置 */
+    /**
+     * 是否启用自动配置
+     */
     private boolean enabled = true;
 
-    /** 预估行数 &lt;= 该值时走同步导出；未知行数时看 asyncWhenUnknown */
+    /**
+     * 预估行数 &lt;= 该值时走同步导出；未知行数时看 asyncWhenUnknown
+     */
     private long syncMaxRows = 10000L;
 
-    /** estimateCount 为 null 时是否强制异步 */
+    /**
+     * estimateCount 为 null 时是否强制异步
+     */
     private boolean asyncWhenUnknown = true;
 
-    /** 每页拉取条数 */
+    /**
+     * 每页拉取条数
+     */
     private int fetchSize = 1000;
 
-    /** 同一用户最大进行中任务数 */
+    /**
+     * 同一用户最大进行中任务数
+     */
     private int maxRunningPerUser = 2;
 
-    /** 任务 Redis TTL（秒），默认 24 小时 */
+    /**
+     * 任务 Redis TTL（秒），默认 24 小时
+     */
     private long taskTtlSeconds = 24L * 3600;
 
-    /** 本地 staging 目录（仅生成过程使用，上传后即删） */
-    private String fileDir = System.getProperty("java.io.tmpdir") + "/winter-export";
+    /**
+     * 本地 staging 目录（仅生成过程使用，上传后即删）
+     */
+    private String fileDir = WinterConfig.getProfile() + "/winter-export";
 
     /**
      * 是否将异步导出结果上传到文件服务（对象存储）。
@@ -35,10 +50,14 @@ public class ExportProperties {
      */
     private boolean useObjectStorage = true;
 
-    /** 上传到 file 服务时的 module 标识 */
+    /**
+     * 上传到 file 服务时的 module 标识
+     */
     private String storageModule = "export";
 
-    /** 上传到 file 服务时的对象目录前缀 */
+    /**
+     * 上传到 file 服务时的对象目录前缀
+     */
     private String storageFolder = "export/async";
 
     /**
@@ -47,10 +66,14 @@ public class ExportProperties {
      */
     private boolean deleteAfterDownload = true;
 
-    /** 是否开启本地 staging 过期清理（默认开启） */
+    /**
+     * 是否开启本地 staging 过期清理（默认开启）
+     */
     private boolean cleanupEnabled = true;
 
-    /** 清理扫描间隔（毫秒），默认 1 小时 */
+    /**
+     * 清理扫描间隔（毫秒），默认 1 小时
+     */
     private long cleanupIntervalMs = 3600_000L;
 
     /**
@@ -59,13 +82,19 @@ public class ExportProperties {
      */
     private long fileRetainSeconds = 0L;
 
-    /** 导出线程池核心数 */
+    /**
+     * 导出线程池核心数
+     */
     private int poolCoreSize = 2;
 
-    /** 导出线程池最大数 */
+    /**
+     * 导出线程池最大数
+     */
     private int poolMaxSize = 4;
 
-    /** 导出线程池队列容量 */
+    /**
+     * 导出线程池队列容量
+     */
     private int poolQueueCapacity = 100;
 
     public boolean isEnabled() {
@@ -180,7 +209,9 @@ public class ExportProperties {
         this.fileRetainSeconds = fileRetainSeconds;
     }
 
-    /** 实际文件保留秒数：未单独配置时与任务 TTL 一致 */
+    /**
+     * 实际文件保留秒数：未单独配置时与任务 TTL 一致
+     */
     public long resolveFileRetainSeconds() {
         return fileRetainSeconds > 0 ? fileRetainSeconds : Math.max(60L, taskTtlSeconds);
     }

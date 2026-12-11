@@ -71,6 +71,12 @@
             <artifactId>winter-cloud-common-security</artifactId>
         </dependency>
 
+        <!-- 公共导出提交写操作日志（@Log / LogAspect） -->
+        <dependency>
+            <groupId>com.winter</groupId>
+            <artifactId>winter-cloud-common-log</artifactId>
+        </dependency>
+
         <!-- 统一对象存储；云厂商 SDK 在 file-storage 中为 optional，此处按需引入 -->
         <dependency>
             <groupId>com.winter</groupId>

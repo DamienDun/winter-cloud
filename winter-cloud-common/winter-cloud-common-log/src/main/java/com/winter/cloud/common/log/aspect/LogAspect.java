@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.winter.cloud.common.log.annotation.Log;
 import com.winter.cloud.common.log.filter.PropertyPreExcludeFilter;
 import com.winter.cloud.common.log.service.AsyncLogService;
+import com.winter.cloud.common.log.support.LogContext;
 import org.apache.commons.lang3.ArrayUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
@@ -145,8 +146,9 @@ public class LogAspect
     {
         // 设置action动作
         operLog.setBusinessType(log.businessType().ordinal());
-        // 设置标题
-        operLog.setTitle(log.title());
+        // 设置标题：优先取 LogContext 动态标题（如公共导出接口按 Handler 区分模块）
+        String dynamicTitle = LogContext.getTitle();
+        operLog.setTitle(StringUtils.isNotEmpty(dynamicTitle) ? dynamicTitle : log.title());
         // 设置操作人类别
         operLog.setOperatorType(log.operatorType().ordinal());
         // 是否需要保存request，参数和值

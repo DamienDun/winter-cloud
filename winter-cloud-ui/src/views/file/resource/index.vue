@@ -113,6 +113,17 @@
       </div>
     </el-dialog>
 
+    <async-export-dialog
+      :visible.sync="exportDialogVisible"
+      :title="exportDialogTitle"
+      :progress="exportProgress"
+      :status-text="exportStatusText"
+      :tip-text="exportTipText"
+      :eta-text="exportEtaText"
+      :waiting-eta="exportPelicanWaitingEta"
+      :use-turtle="exportPelicanUseTurtle"
+    />
+
     <file-preview ref="filePreview" />
   </div>
 </template>
@@ -127,10 +138,13 @@ import {
   downloadResourceFileExport
 } from '@/api/file/resource'
 import FilePreview from '@/components/FilePreview'
+import AsyncExportDialog from '@/components/AsyncExportDialog'
+import asyncExcelExport from '@/mixins/asyncExcelExport'
 
 export default {
   name: 'ResourceFileList',
-  components: { FilePreview },
+  components: { FilePreview, AsyncExportDialog },
+  mixins: [asyncExcelExport],
   data() {
     return {
       loading: true,
@@ -141,8 +155,6 @@ export default {
       multiple: true,
       open: false,
       form: null,
-      exporting: false,
-      exportPollTimer: null,
       fileTypeOptions: [
         { value: 0, label: '其他' },
         { value: 1, label: '图片' },
@@ -168,10 +180,16 @@ export default {
   created() {
     this.getList()
   },
-  beforeDestroy() {
-    this.clearExportPoll()
-  },
   methods: {
+    buildExportTips() {
+      const total = Number(this.total) || 0
+      return [
+        `当前列表约 ${total} 条（页内统计），实际导出按筛选条件全量匹配`,
+        '卡皮巴拉正在热身估时，算出后长嘴鹈鹕会上坐骑',
+        '我知道你很急，但你先别急',
+        '请勿关闭本页面，请勿重复点击导出'
+      ]
+    },
     getList() {
       this.loading = true
       listResourceFile(this.queryParams).then(res => {
@@ -209,64 +227,18 @@ export default {
     goUpload() {
       this.$router.push('/file/upload')
     },
-    /** 异步导出：按当前筛选条件导出全部匹配数据 */
+    /** 异步导出：提交任务 → 轮询进度 → 下载 */
     handleExport() {
-      if (this.exporting) {
-        return
-      }
       const query = { ...this.queryParams }
       delete query.pageNum
       delete query.pageSize
-      this.exporting = true
-      exportResourceFile(query).then(res => {
-        const task = res.data || {}
-        const taskId = task.taskId
-        if (!taskId) {
-          this.exporting = false
-          this.$modal.msgError('导出任务创建失败')
-          return
-        }
-        this.$modal.msgSuccess('已提交导出任务，请稍候…')
-        this.pollExportTask(taskId, task.fileName)
-      }).catch(() => {
-        this.exporting = false
+      this.runAsyncExcelExport({
+        title: '正在导出资源文件',
+        query,
+        submit: exportResourceFile,
+        getTask: getResourceFileExportTask,
+        download: downloadResourceFileExport
       })
-    },
-    pollExportTask(taskId, fileName) {
-      this.clearExportPoll()
-      const tick = () => {
-        getResourceFileExportTask(taskId).then(res => {
-          const task = res.data || {}
-          const status = task.status
-          if (status === 'SUCCESS') {
-            this.clearExportPoll()
-            downloadResourceFileExport(taskId, task.fileName || fileName).then(() => {
-              this.$modal.msgSuccess('导出完成')
-            }).finally(() => {
-              this.exporting = false
-            })
-            return
-          }
-          if (status === 'FAILED' || status === 'CANCELLED') {
-            this.clearExportPoll()
-            this.exporting = false
-            this.$modal.msgError(task.errorMsg || '导出失败')
-            return
-          }
-          // PENDING / RUNNING：继续轮询
-        }).catch(() => {
-          this.clearExportPoll()
-          this.exporting = false
-        })
-      }
-      tick()
-      this.exportPollTimer = setInterval(tick, 1500)
-    },
-    clearExportPoll() {
-      if (this.exportPollTimer) {
-        clearInterval(this.exportPollTimer)
-        this.exportPollTimer = null
-      }
     },
     handleView(row) {
       getResourceFile(row.id).then(res => {
@@ -296,3 +268,4 @@ export default {
   }
 }
 </script>
+

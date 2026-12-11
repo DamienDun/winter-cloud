@@ -31,6 +31,22 @@ public class ResourceFileExportHandler implements ExportHandler<ResourceFile, Re
     }
 
     @Override
+    public Class<ResourceFile> queryClass() {
+        return ResourceFile.class;
+    }
+
+    /** 资源列表暂无独立导出菜单权限，登录即可；若后续加菜单则在此返回 perms */
+    @Override
+    public String permission() {
+        return null;
+    }
+
+    @Override
+    public String logTitle() {
+        return "资源文件";
+    }
+
+    @Override
     public Class<ResourceFileExportVo> excelClass() {
         return ResourceFileExportVo.class;
     }

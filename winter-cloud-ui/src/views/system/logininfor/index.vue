@@ -91,6 +91,7 @@
           plain
           icon="el-icon-download"
           size="mini"
+          :loading="exporting"
           @click="handleExport"
           v-hasPermi="['system:logininfor:export']"
         >导出</el-button>
@@ -123,14 +124,29 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+
+    <async-export-dialog
+      :visible.sync="exportDialogVisible"
+      :title="exportDialogTitle"
+      :progress="exportProgress"
+      :status-text="exportStatusText"
+      :tip-text="exportTipText"
+      :eta-text="exportEtaText"
+      :waiting-eta="exportPelicanWaitingEta"
+      :use-turtle="exportPelicanUseTurtle"
+    />
   </div>
 </template>
 
 <script>
-import { list, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/system/logininfor"
+import { list, delLogininfor, cleanLogininfor, unlockLogininfor, exportLogininfor, getLogininforExportTask, downloadLogininforExport } from "@/api/system/logininfor"
+import AsyncExportDialog from '@/components/AsyncExportDialog'
+import asyncExcelExport from '@/mixins/asyncExcelExport'
 
 export default {
   name: "Logininfor",
+  components: { AsyncExportDialog },
+  mixins: [asyncExcelExport],
   dicts: ['sys_common_status'],
   data() {
     return {
@@ -231,11 +247,27 @@ export default {
         this.$modal.msgSuccess("用户" + username + "解锁成功")
       }).catch(() => {})
     },
-    /** 导出按钮操作 */
+    buildExportTips() {
+      const total = Number(this.total) || 0
+      return [
+        `当前列表约 ${total} 条（页内统计），实际导出按筛选条件全量匹配`,
+        '卡皮巴拉正在热身估时，算出后长嘴鹈鹕会上坐骑',
+        '我知道你很急，但你先别急',
+        '请勿关闭本页面，请勿重复点击导出'
+      ]
+    },
+    /** 异步导出：提交任务 → 轮询进度 → 下载 */
     handleExport() {
-      this.download('system/logininfor/export', {
-        ...this.queryParams
-      }, `logininfor_${new Date().getTime()}.xlsx`)
+      const query = this.addDateRange({ ...this.queryParams }, this.dateRange)
+      delete query.pageNum
+      delete query.pageSize
+      this.runAsyncExcelExport({
+        title: '正在导出登录日志',
+        query,
+        submit: exportLogininfor,
+        getTask: getLogininforExportTask,
+        download: downloadLogininforExport
+      })
     }
   }
 }

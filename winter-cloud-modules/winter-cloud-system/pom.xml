@@ -65,6 +65,12 @@
             <artifactId>winter-cloud-common-log</artifactId>
         </dependency>
 
+        <!-- 异步 Excel 导出（任务进度 + 对象存储下载） -->
+        <dependency>
+            <groupId>com.winter</groupId>
+            <artifactId>winter-cloud-common-export</artifactId>
+        </dependency>
+
         <!-- Winter Common Swagger -->
         <dependency>
             <groupId>com.winter</groupId>

@@ -1,11 +1,13 @@
 package com.winter.cloud.common.export.service;
 
+import com.winter.cloud.common.core.constant.Constants;
+import com.winter.cloud.common.core.constant.HttpStatus;
 import com.winter.cloud.common.core.exception.ServiceException;
 import com.winter.cloud.common.core.utils.StringUtils;
-import com.winter.cloud.common.core.utils.poi.ExcelUtil;
 import com.winter.cloud.common.core.utils.uuid.IdUtils;
 import com.winter.cloud.common.export.config.ExportProperties;
 import com.winter.cloud.common.export.domain.ExportMode;
+import com.winter.cloud.common.export.domain.ExportProgressReporter;
 import com.winter.cloud.common.export.domain.ExportSubmitResult;
 import com.winter.cloud.common.export.domain.ExportTaskInfo;
 import com.winter.cloud.common.export.domain.ExportTaskStatus;
@@ -83,7 +85,7 @@ public class ExportFacade {
         return ExportSubmitResult.async(submitAsync(handler, query, userId));
     }
 
-    /** 强制同步导出到 HTTP 响应 */
+    /** 强制同步导出到 HTTP 响应（EasyExcel 流式写出） */
     public <Q, T> void exportSync(ExportHandler<Q, T> handler, Q query, HttpServletResponse response) {
         if (handler == null || response == null) {
             throw new ServiceException("导出参数不能为空");
@@ -91,10 +93,14 @@ public class ExportFacade {
         try {
             String fileName = normalizeFileName(handler.fileName(query));
             String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8.name()).replaceAll("\\+", "%20");
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setCharacterEncoding("utf-8");
             response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + encoded);
-            ExcelUtil<T> excelUtil = new ExcelUtil<>(handler.excelClass());
-            excelUtil.exportExcelStream(response, handler.dataProvider(query),
-                    handler.sheetName(query), StringUtils.EMPTY, properties.getFetchSize());
+            response.addHeader(Constants.RESP_ACCESS_CONTROL_EXPOSE_HEADERS, Constants.RESP_HEADER_CODE);
+            response.addHeader(Constants.RESP_HEADER_CODE, String.valueOf(HttpStatus.SUCCESS));
+            // 与异步共用 writeExcel，保证 EasyExcel + 进度回调一致
+            handler.writeExcel(query, response.getOutputStream(), ExportProgressReporter.NOOP, null, properties.getFetchSize());
+            response.getOutputStream().flush();
         } catch (ServiceException e) {
             throw e;
         } catch (Exception e) {
@@ -142,9 +148,19 @@ public class ExportFacade {
     }
 
     public ExportTaskInfo getTask(String taskId) {
+        return getTask(taskId, null);
+    }
+
+    /**
+     * 查询任务；userId 非空时校验归属。
+     */
+    public ExportTaskInfo getTask(String taskId, Long userId) {
         ExportTaskInfo task = taskStore.get(taskId);
         if (task == null) {
             throw new ServiceException("导出任务不存在或已过期");
+        }
+        if (userId != null && task.getUserId() != null && !userId.equals(task.getUserId())) {
+            throw new ServiceException("无权查看该导出任务");
         }
         return task;
     }
@@ -154,10 +170,7 @@ public class ExportFacade {
      * filePath 存的是对象存储访问地址，任意节点均可下载。
      */
     public void download(String taskId, Long userId, HttpServletResponse response) {
-        ExportTaskInfo task = getTask(taskId);
-        if (userId != null && task.getUserId() != null && !userId.equals(task.getUserId())) {
-            throw new ServiceException("无权下载该导出文件");
-        }
+        ExportTaskInfo task = getTask(taskId, userId);
         if (task.getStatus() != ExportTaskStatus.SUCCESS) {
             throw new ServiceException("导出未完成或已失败");
         }
@@ -208,31 +221,14 @@ public class ExportFacade {
         taskStore.save(task);
         Path staging = fileService.resolveTaskFile(taskId);
         String storedUrl = null;
-        try (OutputStream os = Files.newOutputStream(staging)) {
-            ExcelUtil<T> excelUtil = new ExcelUtil<>(handler.excelClass());
-            // 带进度的分页包装
-            excelUtil.exportExcelStream(os, (pageNum, pageSize) -> {
-                List<T> page = handler.dataProvider(query).fetch(pageNum, pageSize);
-                updateProgress(taskId, estimate, pageNum, pageSize, page == null ? 0 : page.size());
-                return page;
-            }, handler.sheetName(query), StringUtils.EMPTY, properties.getFetchSize());
-        } catch (Exception e) {
-            log.error("异步导出失败 taskId={} bizType={}", taskId, handler.bizType(), e);
-            fileService.deleteQuietly(staging.toAbsolutePath().toString());
-            ExportTaskInfo failed = taskStore.get(taskId);
-            if (failed != null) {
-                failed.setStatus(ExportTaskStatus.FAILED);
-                failed.setProgress(100);
-                failed.setErrorMsg(e.getMessage() == null ? "导出失败" : e.getMessage());
-                failed.setFinishTime(System.currentTimeMillis());
-                taskStore.save(failed);
-                if (failed.getUserId() != null) {
-                    taskStore.unbindUserTask(failed.getUserId(), taskId);
-                }
-            }
-            return;
-        }
         try {
+            // 写 Excel：10%~85% 由 Handler 分批回调；上传：90%；成功：100%
+            ExportProgressReporter writeProgress = percent -> updateTaskProgress(taskId, percent);
+            try (OutputStream os = Files.newOutputStream(staging)) {
+                handler.writeExcel(query, os, writeProgress, estimate, properties.getFetchSize());
+            }
+            updateTaskProgress(taskId, 90);
+
             // 本地写完后上传 file/MinIO，任务只存访问 URL，多节点可下载
             storedUrl = fileService.publish(staging, task.getFileName());
             task = taskStore.get(taskId);
@@ -249,14 +245,14 @@ public class ExportFacade {
                 taskStore.unbindUserTask(task.getUserId(), taskId);
             }
         } catch (Exception e) {
-            log.error("导出文件上传失败 taskId={} bizType={}", taskId, handler.bizType(), e);
+            log.error("异步导出失败 taskId={} bizType={}", taskId, handler.bizType(), e);
             fileService.deleteQuietly(staging.toAbsolutePath().toString());
             fileService.deleteStoredQuietly(storedUrl);
             ExportTaskInfo failed = taskStore.get(taskId);
             if (failed != null) {
                 failed.setStatus(ExportTaskStatus.FAILED);
                 failed.setProgress(100);
-                failed.setErrorMsg(e.getMessage() == null ? "导出上传失败" : e.getMessage());
+                failed.setErrorMsg(e.getMessage() == null ? "导出失败" : e.getMessage());
                 failed.setFinishTime(System.currentTimeMillis());
                 taskStore.save(failed);
                 if (failed.getUserId() != null) {
@@ -266,20 +262,21 @@ public class ExportFacade {
         }
     }
 
-    private void updateProgress(String taskId, Long estimate, int pageNum, int pageSize, int pageRows) {
+    /** 进度只升不降，避免分批回调把上传阶段进度打回去 */
+    private void updateTaskProgress(String taskId, int progress) {
+        if (progress < 0) {
+            return;
+        }
+        int capped = Math.min(99, progress);
         ExportTaskInfo task = taskStore.get(taskId);
         if (task == null || task.getStatus() != ExportTaskStatus.RUNNING) {
             return;
         }
-        int progress;
-        if (estimate != null && estimate > 0) {
-            long done = (long) (pageNum - 1) * pageSize + pageRows;
-            progress = (int) Math.min(99, Math.max(5, done * 100 / estimate));
-        } else {
-            // 未知总量：按页缓慢爬升，最高 90
-            progress = Math.min(90, 5 + pageNum * 3);
+        Integer current = task.getProgress();
+        if (current != null && capped <= current) {
+            return;
         }
-        task.setProgress(progress);
+        task.setProgress(capped);
         taskStore.save(task);
     }
 

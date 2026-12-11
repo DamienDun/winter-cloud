@@ -1,12 +1,8 @@
 import request from '@/utils/request'
-import axios from 'axios'
-import { saveAs } from 'file-saver'
-import { getToken } from '@/utils/auth'
-import { blobValidate } from '@/utils/ruoyi'
-import { Message } from 'element-ui'
-import errorCode from '@/utils/errorCode'
+import { submitExport, getExportTask, downloadExport } from '@/api/common/asyncExport'
 
-const baseURL = process.env.VUE_APP_BASE_API
+const SERVICE = '/file'
+const BIZ_TYPE = 'resourceFile'
 
 export function listResourceFile(query) {
   return request({
@@ -32,38 +28,15 @@ export function delResourceFile(ids) {
 
 /** 提交资源文件异步导出任务 */
 export function exportResourceFile(query) {
-  return request({
-    url: '/file/export',
-    method: 'post',
-    data: query
-  })
+  return submitExport(SERVICE, BIZ_TYPE, query)
 }
 
 /** 查询导出任务进度 */
 export function getResourceFileExportTask(taskId) {
-  return request({
-    url: '/file/export/task/' + taskId,
-    method: 'get'
-  })
+  return getExportTask(SERVICE, taskId)
 }
 
 /** 下载已完成的导出文件 */
 export function downloadResourceFileExport(taskId, fileName) {
-  return axios({
-    method: 'get',
-    url: baseURL + '/file/export/download/' + taskId,
-    responseType: 'blob',
-    headers: { Authorization: 'Bearer ' + getToken() }
-  }).then(async (res) => {
-    const isBlob = blobValidate(res.data)
-    if (isBlob) {
-      saveAs(new Blob([res.data]), fileName || '资源文件.xlsx')
-      return
-    }
-    const resText = await res.data.text()
-    const rspObj = JSON.parse(resText)
-    const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-    Message.error(errMsg)
-    return Promise.reject(new Error(errMsg))
-  })
+  return downloadExport(SERVICE, taskId, fileName || '资源文件.xlsx')
 }

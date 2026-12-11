@@ -100,6 +100,7 @@
         <el-button @click="viewOpen = false">关 闭</el-button>
       </div>
     </el-dialog>
+
   </div>
 </template>
 
