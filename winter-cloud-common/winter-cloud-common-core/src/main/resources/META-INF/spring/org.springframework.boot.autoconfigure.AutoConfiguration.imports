@@ -1,2 +1,3 @@
 com.winter.cloud.common.core.utils.SpringUtils
 com.winter.cloud.common.core.config.TokenConfig
+com.winter.cloud.common.core.config.ExcelImportAutoConfiguration

@@ -9,23 +9,20 @@ import com.winter.cloud.common.core.utils.poi.ExcelDictHandler;
  * @author winter
  */
 @Component
-public class DictExcelHandler implements ExcelDictHandler
-{
+public class DictExcelHandler implements ExcelDictHandler {
+
     @Override
-    public String getDictLabel(String dictType, String dictValue, String separator)
-    {
+    public String getDictLabel(String dictType, String dictValue, String separator) {
         return DictUtils.getDictLabel(dictType, dictValue, separator);
     }
 
     @Override
-    public String getDictValue(String dictType, String dictLabel, String separator)
-    {
+    public String getDictValue(String dictType, String dictLabel, String separator) {
         return DictUtils.getDictValue(dictType, dictLabel, separator);
     }
 
     @Override
-    public String[] getDictLabelArr(String dictType)
-    {
+    public String[] getDictLabelArr(String dictType) {
         return DictUtils.getDictLabelArr(dictType);
     }
 }

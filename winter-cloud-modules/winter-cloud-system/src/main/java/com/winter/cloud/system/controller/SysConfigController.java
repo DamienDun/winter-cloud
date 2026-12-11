@@ -1,6 +1,6 @@
 package com.winter.cloud.system.controller;
 
-import com.winter.cloud.common.core.utils.poi.ExcelUtil;
+import com.winter.cloud.common.core.utils.poi.EasyExcelUtil;
 import com.winter.cloud.common.core.web.controller.BaseController;
 import com.winter.cloud.common.core.web.domain.AjaxResult;
 import com.winter.cloud.common.core.web.page.TableDataInfo;
@@ -49,7 +49,7 @@ public class SysConfigController extends BaseController {
     @Operation(summary = "导出数据")
     public void export(HttpServletResponse response, SysConfig config) {
         List<SysConfig> list = configService.selectConfigList(config);
-        ExcelUtil<SysConfig> util = new ExcelUtil<SysConfig>(SysConfig.class);
+        EasyExcelUtil<SysConfig> util = new EasyExcelUtil<SysConfig>(SysConfig.class);
         util.exportExcel(response, list, "参数数据");
     }
 

@@ -9,7 +9,6 @@ import com.winter.cloud.common.core.constant.HttpStatus;
 import com.winter.cloud.common.core.exception.UtilException;
 import com.winter.cloud.common.core.text.Convert;
 import com.winter.cloud.common.core.utils.DateUtils;
-import com.winter.cloud.common.core.utils.SpringUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.core.utils.file.FileTypeUtils;
 import com.winter.cloud.common.core.utils.file.ImageUtils;
@@ -42,14 +41,19 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Excel相关处理
+ * 基于 Apache POI 的旧版 Excel 工具。
+ * <p>
+ * 新代码请使用 {@link EasyExcelUtil}；表达式/字典转换请使用 {@link ExcelConvertUtils}。
+ * </p>
  *
  * @author ruoyi
+ * @deprecated 请改用 {@link EasyExcelUtil}
  */
-public class ExcelUtil<T> {
-    private static final Logger log = LoggerFactory.getLogger(ExcelUtil.class);
+@Deprecated
+public class OldExcelUtil<T> {
+    private static final Logger log = LoggerFactory.getLogger(OldExcelUtil.class);
 
-    public static final String SEPARATOR = ",";
+    public static final String SEPARATOR = ExcelConvertUtils.SEPARATOR;
 
     public static final String FORMULA_REGEX_STR = "=|-|\\+|@";
 
@@ -67,8 +71,11 @@ public class ExcelUtil<T> {
 
     /**
      * 流式导出默认每页拉取条数
+     *
+     * @deprecated 请使用 {@link ExcelConvertUtils#DEFAULT_STREAM_FETCH_SIZE}
      */
-    public static final int DEFAULT_STREAM_FETCH_SIZE = 1000;
+    @Deprecated
+    public static final int DEFAULT_STREAM_FETCH_SIZE = ExcelConvertUtils.DEFAULT_STREAM_FETCH_SIZE;
 
     /**
      * 工作表名称
@@ -160,7 +167,7 @@ public class ExcelUtil<T> {
      */
     public String[] excludeFields;
 
-    public ExcelUtil(Class<T> clazz) {
+    public OldExcelUtil(Class<T> clazz) {
         this.clazz = clazz;
     }
 
@@ -1273,106 +1280,43 @@ public class ExcelUtil<T> {
     }
 
     /**
-     * 解析导出值 0=男,1=女,2=未知
-     *
-     * @param propertyValue 参数值
-     * @param converterExp  翻译注解
-     * @param separator     分隔符
-     * @return 解析后值
+     * @deprecated 请使用 {@link ExcelConvertUtils#convertByExp(String, String, String)}
      */
+    @Deprecated
     public static String convertByExp(String propertyValue, String converterExp, String separator) {
-        StringBuilder propertyString = new StringBuilder();
-        String[] convertSource = converterExp.split(SEPARATOR);
-        for (String item : convertSource) {
-            String[] itemArray = item.split("=");
-            if (StringUtils.containsAny(propertyValue, separator)) {
-                for (String value : propertyValue.split(separator)) {
-                    if (itemArray[0].equals(value)) {
-                        propertyString.append(itemArray[1] + separator);
-                        break;
-                    }
-                }
-            } else {
-                if (itemArray[0].equals(propertyValue)) {
-                    return itemArray[1];
-                }
-            }
-        }
-        return StringUtils.stripEnd(propertyString.toString(), separator);
+        return ExcelConvertUtils.convertByExp(propertyValue, converterExp, separator);
     }
 
     /**
-     * 反向解析值 男=0,女=1,未知=2
-     *
-     * @param propertyValue 参数值
-     * @param converterExp  翻译注解
-     * @param separator     分隔符
-     * @return 解析后值
+     * @deprecated 请使用 {@link ExcelConvertUtils#reverseByExp(String, String, String)}
      */
+    @Deprecated
     public static String reverseByExp(String propertyValue, String converterExp, String separator) {
-        StringBuilder propertyString = new StringBuilder();
-        String[] convertSource = converterExp.split(SEPARATOR);
-        for (String item : convertSource) {
-            String[] itemArray = item.split("=");
-            if (StringUtils.containsAny(propertyValue, separator)) {
-                for (String value : propertyValue.split(separator)) {
-                    if (itemArray[1].equals(value)) {
-                        propertyString.append(itemArray[0] + separator);
-                        break;
-                    }
-                }
-            } else {
-                if (itemArray[1].equals(propertyValue)) {
-                    return itemArray[0];
-                }
-            }
-        }
-        return StringUtils.stripEnd(propertyString.toString(), separator);
+        return ExcelConvertUtils.reverseByExp(propertyValue, converterExp, separator);
     }
 
     /**
-     * 解析字典值（导出：value → label）
+     * @deprecated 请使用 {@link ExcelConvertUtils#convertDictByExp(String, String, String)}
      */
+    @Deprecated
     public static String convertDictByExp(String dictValue, String dictType, String separator) {
-        ExcelDictHandler handler = resolveExcelDictHandler();
-        if (handler == null) {
-            return dictValue;
-        }
-        return handler.getDictLabel(dictType, dictValue, separator);
+        return ExcelConvertUtils.convertDictByExp(dictValue, dictType, separator);
     }
 
     /**
-     * 反向解析字典值（导入：label → value）
+     * @deprecated 请使用 {@link ExcelConvertUtils#reverseDictByExp(String, String, String)}
      */
+    @Deprecated
     public static String reverseDictByExp(String dictLabel, String dictType, String separator) {
-        ExcelDictHandler handler = resolveExcelDictHandler();
-        if (handler == null) {
-            return dictLabel;
-        }
-        return handler.getDictValue(dictType, dictLabel, separator);
+        return ExcelConvertUtils.reverseDictByExp(dictLabel, dictType, separator);
     }
 
     /**
-     * 获取字典标签数组（导入模板下拉）
+     * @deprecated 请使用 {@link ExcelConvertUtils#getDictLabelArr(String)}
      */
+    @Deprecated
     public static String[] getDictLabelArr(String dictType) {
-        ExcelDictHandler handler = resolveExcelDictHandler();
-        if (handler == null) {
-            return new String[0];
-        }
-        String[] labels = handler.getDictLabelArr(dictType);
-        return labels != null ? labels : new String[0];
-    }
-
-    /**
-     * 解析 security 模块注册的字典处理器；未注册时返回 null（不影响无字典导出）
-     */
-    private static ExcelDictHandler resolveExcelDictHandler() {
-        try {
-            return SpringUtils.getBean(ExcelDictHandler.class);
-        } catch (Exception e) {
-            return null;
-        }
+        return ExcelConvertUtils.getDictLabelArr(dictType);
     }
 
     /**

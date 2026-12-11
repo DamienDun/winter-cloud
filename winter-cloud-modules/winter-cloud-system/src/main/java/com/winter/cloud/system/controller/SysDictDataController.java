@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.winter.cloud.common.core.utils.StringUtils;
-import com.winter.cloud.common.core.utils.poi.ExcelUtil;
+import com.winter.cloud.common.core.utils.poi.EasyExcelUtil;
 import com.winter.cloud.common.core.web.controller.BaseController;
 import com.winter.cloud.common.core.web.domain.AjaxResult;
 import com.winter.cloud.common.core.web.page.TableDataInfo;
@@ -61,7 +61,7 @@ public class SysDictDataController extends BaseController
     public void export(HttpServletResponse response, SysDictData dictData)
     {
         List<SysDictData> list = dictDataService.selectDictDataList(dictData);
-        ExcelUtil<SysDictData> util = new ExcelUtil<SysDictData>(SysDictData.class);
+        EasyExcelUtil<SysDictData> util = new EasyExcelUtil<SysDictData>(SysDictData.class);
         util.exportExcel(response, list, "字典数据");
     }
 

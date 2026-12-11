@@ -4,13 +4,12 @@ package com.winter.cloud.common.core.utils.poi;
  * Excel 字典转换 SPI。
  * <p>
  * common-core 不依赖 Redis / system，由 common-security 提供实现并注册为 Spring Bean。
- * 未注册时 {@link ExcelUtil} 对 dictType 不做转换。
+ * 未注册时 {@link ExcelConvertUtils} 对 dictType 不做转换。
  * </p>
  *
  * @author winter
  */
-public interface ExcelDictHandler
-{
+public interface ExcelDictHandler {
     /**
      * 字典值转标签（导出）
      *

@@ -106,6 +106,12 @@
             <artifactId>easyexcel</artifactId>
         </dependency>
 
+        <!-- FileDecryptCli 调 sec-server 解密（版本见 winter-dependencies，与 MinIO 一致用 3.x） -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+        </dependency>
+
         <!-- Java Servlet -->
         <dependency>
             <groupId>javax.servlet</groupId>
