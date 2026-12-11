@@ -12,15 +12,16 @@
 
 ## 平台简介
 
-**Winter-Cloud** 是在 [RuoYi-Cloud v3.6.7](https://gitee.com/y_project/RuoYi-Cloud) 基础上改造与扩展的微服务脚手架，保留若依原有的权限、系统管理与代码生成能力，并增强数据源同步、XXL-JOB 调度、对象存储等业务能力。
+**Winter-Cloud** 是在 [RuoYi-Cloud v3.6.7](https://gitee.com/y_project/RuoYi-Cloud) 基础上改造与扩展的微服务脚手架，保留权限、系统管理与代码生成等核心能力，并增强数据源同步、XXL-JOB 调度、对象存储、即时通讯、EasyExcel 导入导出等业务能力；前端采用冰雪主题视觉。
 
 * 当前版本：**v1.0.0**
 * 基线版本：RuoYi-Cloud **v3.6.7**（Spring Boot 2.x / JDK 8+）
 * 后端：Spring Boot、Spring Cloud & Alibaba
 * 注册中心 / 配置中心：Nacos
 * 鉴权缓存：Redis；流量治理：Sentinel；分布式事务：Seata（可选）
-* 前端：Vue 2 + Element UI（`winter-cloud-ui`）
+* 前端：Vue 2 + Element UI（`winter-cloud-ui`，Winter 品牌 + 冰雪风格）
 * 任务调度：内嵌 **XXL-JOB Admin**（已移除原 Quartz `winter-cloud-job` 模块）
+* Excel：业务侧统一 **EasyExcelUtil**；旧 POI 实现为 `OldExcelUtil`（已 `@Deprecated`）
 
 > 上游文档与社区说明可参考：http://doc.ruoyi.vip
 
@@ -36,7 +37,7 @@ com.winter.cloud
 │       └── winter-cloud-api-xxljob             // XXL-JOB 服务接口
 │       └── winter-cloud-api-chat               // 即时通讯通知接口
 ├── winter-cloud-common             // 通用能力
-│       └── winter-cloud-common-core            // 核心工具 / 分页等
+│       └── winter-cloud-common-core            // 核心工具 / EasyExcel / 导入解密等
 │       └── winter-cloud-common-datascope       // 数据权限
 │       └── winter-cloud-common-datasource      // 动态多数据源
 │       └── winter-cloud-common-log             // 操作日志
@@ -74,6 +75,7 @@ com.winter.cloud
                               ├─ winter-system
                               ├─ winter-gen / winter-file
                               ├─ winter-datasource  ←→  winter-xxljob（调度）
+                              ├─ winter-chat（即时通讯 WebSocket）
                               └─ winter-monitor
 ```
 
@@ -111,13 +113,25 @@ com.winter.cloud
 9. **其他通用组件**
    - MyBatis-Plus 封装、钉钉集成、统一 Web 响应处理
    - 分页对象 `TableDataInfo.total` 统一为 `int`，并提供 Map/PageHelper 组装方法
-   - **Excel 导出**（`winter-cloud-common-export`）：实现 `ExportHandler` 即可复用；按预估行数自动同步/异步，任务进度存 Redis，文件本地落盘后下载。配置前缀 `winter.export.*`（如 `sync-max-rows`、`file-dir`）
 
-10. **即时通讯**（`winter-cloud-chat`）
+10. **Excel 导入 / 导出**
+   - 业务导入导出统一使用 **EasyExcelUtil**（注解兼容原 `@Excel`）；旧 POI 实现改名为 `OldExcelUtil` 并标记过时
+   - 表达式 / 字典转换抽至 `ExcelConvertUtils`，供 EasyExcel 与旧实现共用
+   - **异步导出**（`winter-cloud-common-export`）：实现 `ExportHandler` 即可复用公共 `CommonExportAsyncController`（`/export/*`）；按预估行数自动同步/异步，进度存 Redis，落盘后下载
+   - 前端 `AsyncExportDialog`：估时前卡皮巴拉独跑、估时后鹈鹕骑乘，≥3 分钟切换乌龟动画
+   - 已接入：操作日志、登录日志等；作业日志侧取消导出（单元格长度限制等原因）
+   - **导入可选解密**：`ExcelImportSupport` + `FileDecryptCli`（common-core）；配置 `winter.excel.import-decrypt-enabled`、`winter.fileDecryptUrl`
+   - 导出配置前缀：`winter.export.*`（如 `sync-max-rows`、`file-dir`）
+
+11. **即时通讯**（`winter-cloud-chat`）
    - WebSocket 实时通道（经网关 `/chat/ws?token=`），Redis Pub/Sub 多实例扇出
    - 一对一私聊、群聊（建群/邀请/踢人/退群/转让）、消息历史/未读/撤回/@/输入中
    - 客服：排队、自动/手动分配、坐席工作台、转接/结束、简易监控
    - 脚本：`sql/winter_chat.sql`；Nacos 模板：`sql/winter_chat_nacos.yml`
+
+12. **前端品牌与主题**
+   - 系统标题 / 启动 Banner 统一为 Winter
+   - `winter-cloud-ui` 冰雪风格：冰蓝侧栏与主色、霜面白底首页等
 
 ## 与 RuoYi-Cloud v3.6.7 的主要差异
 
@@ -126,8 +140,10 @@ com.winter.cloud
 | 包名 / 工程名 | `com.winter.cloud` / Winter-Cloud |
 | 定时任务 | 去掉 Quartz `winter-cloud-job`，统一使用 XXL-JOB |
 | 新增业务 | 数据源管理、API/WebService 同步作业、XXL-JOB 内嵌管理端、即时通讯 |
+| Excel | 业务侧 EasyExcel；异步导出公共组件；导入可选 sec-server 解密 |
+| 前端 | Winter 品牌 + 冰雪主题样式 |
 | 新增组件 | `api-xxljob`、`api-chat`、`common-mybatis`、`common-export`、`file-storage`、`dingtalk`、`web` 等 |
-| 配置 | Nacos 中按 `winter-*-dev.yml` 管理各服务配置 |
+| 配置 | Nacos 中按 `winter-*-dev.yml` 管理各服务配置；共享配置默认不热刷，改 `application-*.yml` 通常需重启或显式 `refresh: true` |
 
 现网清理 Quartz 残留可参考：`sql/remove_winter_job.sql`。
 

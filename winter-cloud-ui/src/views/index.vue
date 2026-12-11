@@ -5,17 +5,20 @@
         <h2>Winter-Cloud 微服务平台</h2>
         <p>
           Winter-Cloud 在微服务基线之上改造与扩展，保留权限、系统管理与代码生成等核心能力，
-          并增强数据源同步、XXL-JOB 调度、对象存储等业务能力，适合作为企业微服务脚手架快速落地。
+          并增强数据源同步、XXL-JOB 调度、对象存储、即时通讯与 EasyExcel 导入导出等能力，
+          前端采用 Winter 品牌与冰雪主题，适合作为企业微服务脚手架快速落地。
         </p>
         <p>
           <b>当前版本:</b> <span>v{{ version }}</span>
           &nbsp;&nbsp;
-          <b>基线版本:</b> <span>Winter-Cloud v{{ baseVersion }}</span>
+          <b>基线版本:</b> <span>RuoYi-Cloud v{{ baseVersion }}</span>
         </p>
         <p>
           <el-tag type="success">Spring Boot 2.x</el-tag>
           <el-tag type="info" style="margin-left: 8px">JDK 8+</el-tag>
           <el-tag type="warning" style="margin-left: 8px">XXL-JOB</el-tag>
+          <el-tag type="primary" style="margin-left: 8px">EasyExcel</el-tag>
+          <el-tag style="margin-left: 8px">即时通讯</el-tag>
         </p>
         <p>
           <el-button
@@ -78,6 +81,7 @@
             <p><i class="el-icon-s-platform"></i> winter-cloud-system / gen / file</p>
             <p><i class="el-icon-coin"></i> winter-cloud-datasource（数据源 / 同步作业）</p>
             <p><i class="el-icon-time"></i> winter-cloud-xxljob（调度中心）</p>
+            <p><i class="el-icon-chat-dot-round"></i> winter-cloud-chat（即时通讯）</p>
             <p><i class="el-icon-data-board"></i> winter-cloud-monitor（监控中心）</p>
           </div>
         </el-card>
@@ -89,6 +93,15 @@
             <span>能力亮点</span>
           </div>
           <el-collapse accordion>
+            <el-collapse-item title="近期更新">
+              <ol>
+                <li>业务 Excel 切换 EasyExcelUtil；OldExcelUtil 标记过时</li>
+                <li>异步导出公共化，操作/登录日志接入；AsyncExportDialog 吉祥物动画</li>
+                <li>Excel 导入可选解密（ExcelImportSupport / FileDecryptCli）</li>
+                <li>即时通讯：私聊 / 群聊 / 客服</li>
+                <li>Winter 品牌与冰雪主题样式</li>
+              </ol>
+            </el-collapse-item>
             <el-collapse-item title="v1.0.0 - Winter-Cloud 首发">
               <ol>
                 <li>Winter-Cloud 微服务脚手架首发</li>
@@ -116,11 +129,11 @@
             <span>本地常用端口</span>
           </div>
           <div class="body">
-            <p>网关：8080</p>
+            <p>网关：8080　前端开发：8088</p>
             <p>认证：9200　系统：9201</p>
             <p>代码生成：9202　数据源：9204</p>
-            <p>XXL-JOB：9205　文件：9300</p>
-            <p>监控：9100　前端：80</p>
+            <p>XXL-JOB：9205　即时通讯：9206</p>
+            <p>文件：9300　监控：9100</p>
             <p class="hint">
               默认账号密码：admin / admin123（以实际库数据为准）
             </p>
@@ -138,7 +151,7 @@ export default {
     return {
       // 产品版本与基线，与 README 保持一致
       version: "1.0.0",
-      baseVersion: "1.0.0"
+      baseVersion: "3.6.7"
     }
   },
   methods: {
