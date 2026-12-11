@@ -76,11 +76,11 @@
       white-space: nowrap !important;
     }
 
-    // menu hover
+    // menu hover（冰面高亮）
     .submenu-title-noDropdown,
     .el-submenu__title {
       &:hover {
-        background-color: rgba(0, 0, 0, 0.06) !important;
+        background-color: rgba(59, 168, 216, 0.18) !important;
       }
     }
 
@@ -93,7 +93,7 @@
       min-width: $base-sidebar-width !important;
 
       &:hover {
-        background-color: rgba(0, 0, 0, 0.06) !important;
+        background-color: rgba(59, 168, 216, 0.18) !important;
       }
     }
 

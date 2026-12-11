@@ -155,18 +155,26 @@ export default {
   justify-content: center;
   align-items: center;
   height: 100%;
-  background-image: url("../assets/images/login-background.jpg");
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.35) 0, transparent 28%),
+    radial-gradient(circle at 82% 18%, rgba(190, 230, 250, 0.4) 0, transparent 32%),
+    radial-gradient(circle at 70% 78%, rgba(255, 255, 255, 0.22) 0, transparent 36%),
+    linear-gradient(155deg, #0d2f44 0%, #1a5a78 42%, #5eb3d4 78%, #d7eef8 100%);
   background-size: cover;
 }
 .title {
   margin: 0px auto 30px auto;
   text-align: center;
-  color: #707070;
+  color: #163a52;
+  letter-spacing: 1px;
 }
 
 .register-form {
-  border-radius: 6px;
-  background: #ffffff;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 12px 40px rgba(13, 47, 68, 0.28);
   width: 400px;
   padding: 25px 25px 5px 25px;
   .el-input {
@@ -202,10 +210,11 @@ export default {
   bottom: 0;
   width: 100%;
   text-align: center;
-  color: #fff;
+  color: #e8f6fc;
   font-family: Arial;
   font-size: 12px;
   letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(13, 47, 68, 0.35);
 }
 .register-code-img {
   height: 38px;

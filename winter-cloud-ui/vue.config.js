@@ -7,7 +7,7 @@ function resolve(dir) {
 
 const CompressionPlugin = require('compression-webpack-plugin')
 
-const name = process.env.VUE_APP_TITLE || '若依管理系统' // 网页标题
+const name = process.env.VUE_APP_TITLE || 'Winter-Cloud系统' // 网页标题
 
 // 开发端口：避免默认 80（Windows 常需管理员且易触发 sockjs ECONNRESET）
 const port = process.env.port || process.env.npm_config_port || 8088

@@ -4,13 +4,13 @@
       <el-col :sm="24" :lg="14" style="padding-left: 20px">
         <h2>Winter-Cloud 微服务平台</h2>
         <p>
-          Winter-Cloud 基于 RuoYi-Cloud v3.6.7 改造与扩展，保留权限、系统管理与代码生成等基线能力，
+          Winter-Cloud 在微服务基线之上改造与扩展，保留权限、系统管理与代码生成等核心能力，
           并增强数据源同步、XXL-JOB 调度、对象存储等业务能力，适合作为企业微服务脚手架快速落地。
         </p>
         <p>
           <b>当前版本:</b> <span>v{{ version }}</span>
           &nbsp;&nbsp;
-          <b>基线版本:</b> <span>RuoYi-Cloud v{{ baseVersion }}</span>
+          <b>基线版本:</b> <span>Winter-Cloud v{{ baseVersion }}</span>
         </p>
         <p>
           <el-tag type="success">Spring Boot 2.x</el-tag>
@@ -23,14 +23,14 @@
             size="mini"
             icon="el-icon-document"
             plain
-            @click="goTarget('http://doc.ruoyi.vip')"
-          >上游文档</el-button>
+            @click="goTarget('https://gitee.com/y_project/RuoYi-Cloud')"
+          >上游参考</el-button>
           <el-button
             size="mini"
             icon="el-icon-link"
             plain
             @click="goTarget('https://gitee.com/y_project/RuoYi-Cloud')"
-          >RuoYi-Cloud</el-button>
+          >Winter-Cloud</el-button>
         </p>
       </el-col>
 
@@ -69,7 +69,7 @@
 
     <el-row :gutter="20">
       <el-col :xs="24" :sm="24" :md="12" :lg="8">
-        <el-card class="update-log">
+        <el-card class="update-log ice-card">
           <div slot="header" class="clearfix">
             <span>核心模块</span>
           </div>
@@ -84,14 +84,14 @@
       </el-col>
 
       <el-col :xs="24" :sm="24" :md="12" :lg="8">
-        <el-card class="update-log">
+        <el-card class="update-log ice-card">
           <div slot="header" class="clearfix">
             <span>能力亮点</span>
           </div>
           <el-collapse accordion>
             <el-collapse-item title="v1.0.0 - Winter-Cloud 首发">
               <ol>
-                <li>基于 RuoYi-Cloud v3.6.7 二次开发</li>
+                <li>Winter-Cloud 微服务脚手架首发</li>
                 <li>统一 XXL-JOB 调度，移除 Quartz winter-cloud-job</li>
                 <li>数据源管理：JDBC / API / WebService，多依赖别名</li>
                 <li>作业信息：字段映射、分页同步、批量启停、日志终止</li>
@@ -99,7 +99,7 @@
                 <li>通用组件：MyBatis-Plus、钉钉、int 分页封装等</li>
               </ol>
             </el-collapse-item>
-            <el-collapse-item title="若依基线能力">
+            <el-collapse-item title="Winter 基线能力">
               <ol>
                 <li>用户 / 部门 / 岗位 / 菜单 / 角色 / 字典 / 参数 / 公告</li>
                 <li>操作日志、登录日志、在线用户</li>
@@ -111,7 +111,7 @@
       </el-col>
 
       <el-col :xs="24" :sm="24" :md="12" :lg="8">
-        <el-card class="update-log">
+        <el-card class="update-log ice-card">
           <div slot="header" class="clearfix">
             <span>本地常用端口</span>
           </div>
@@ -121,8 +121,8 @@
             <p>代码生成：9202　数据源：9204</p>
             <p>XXL-JOB：9205　文件：9300</p>
             <p>监控：9100　前端：80</p>
-            <p style="margin-top: 12px; color: #909399">
-              默认账号沿用若依：admin / admin123（以实际库数据为准）
+            <p class="hint">
+              默认账号密码：admin / admin123（以实际库数据为准）
             </p>
           </div>
         </el-card>
@@ -136,9 +136,9 @@ export default {
   name: "Index",
   data() {
     return {
-      // 产品版本与上游基线，与 README 保持一致
+      // 产品版本与基线，与 README 保持一致
       version: "1.0.0",
-      baseVersion: "3.6.7"
+      baseVersion: "1.0.0"
     }
   },
   methods: {
@@ -151,18 +151,34 @@ export default {
 
 <style scoped lang="scss">
 .home {
+  // 冰雪首页：淡蓝霜面底 + 细雪点
+  margin: -20px;
+  padding: 28px 24px 32px;
+  min-height: calc(100vh - 84px);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.9) 0, transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(190, 230, 250, 0.55) 0, transparent 36%),
+    radial-gradient(circle at 70% 78%, rgba(255, 255, 255, 0.7) 0, transparent 40%),
+    linear-gradient(165deg, #eef7fc 0%, #d9eef8 48%, #e8f4fa 100%);
+  color: #3a5566;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  overflow-x: hidden;
+
   blockquote {
     padding: 10px 20px;
     margin: 0 0 20px;
     font-size: 17.5px;
-    border-left: 5px solid #eee;
+    border-left: 5px solid #b8dceb;
   }
+
   hr {
     margin-top: 20px;
     margin-bottom: 20px;
     border: 0;
-    border-top: 1px solid #eee;
+    border-top: 1px solid #cfe3ef;
   }
+
   .col-item {
     margin-bottom: 20px;
   }
@@ -170,32 +186,46 @@ export default {
   ul {
     padding: 0;
     margin: 0;
-  }
-
-  font-family: "open sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 13px;
-  color: #676a6c;
-  overflow-x: hidden;
-
-  ul {
     list-style-type: none;
   }
 
   h4 {
-    margin-top: 0px;
+    margin-top: 0;
+    color: #1a5a7a;
   }
 
   h2 {
     margin-top: 10px;
     font-size: 26px;
-    font-weight: 100;
+    font-weight: 600;
+    color: #163a52;
+    letter-spacing: 0.5px;
   }
 
   p {
     margin-top: 10px;
+    line-height: 1.7;
 
     b {
       font-weight: 700;
+      color: #1a5a7a;
+    }
+  }
+
+  .hint {
+    margin-top: 12px;
+    color: #6a8a9c;
+  }
+
+  .ice-card {
+    border: 1px solid rgba(180, 220, 240, 0.85);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 249, 253, 0.95) 100%);
+    box-shadow: 0 8px 24px rgba(22, 58, 82, 0.08);
+
+    ::v-deep .el-card__header {
+      border-bottom-color: #d5eaf4;
+      color: #163a52;
+      font-weight: 600;
     }
   }
 

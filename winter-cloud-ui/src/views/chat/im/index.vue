@@ -2921,7 +2921,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-/* 贴合若依工作区：去掉双边框与微信灰底，改用白底分区 */
+/* 贴合 Winter 工作区：去掉双边框与微信灰底，改用白底分区 */
 .chat-page {
   /* 84=顶栏+页签，20=与页签之间的间距，避免搜索栏贴住 Tab */
   height: calc(100vh - 104px);

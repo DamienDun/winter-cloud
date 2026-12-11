@@ -1,5 +1,14 @@
 <template>
   <div class="login">
+    <!-- 雪花飘落层（不拦截点击） -->
+    <div class="snow-layer" aria-hidden="true">
+      <span
+        v-for="(flake, i) in snowflakes"
+        :key="i"
+        class="snowflake"
+        :style="flake.style"
+      >❄</span>
+    </div>
     <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
       <h3 class="title">{{title}}</h3>
       <el-form-item prop="username">
@@ -95,7 +104,8 @@ export default {
       captchaEnabled: true,
       // 注册开关
       register: false,
-      redirect: undefined
+      redirect: undefined,
+      snowflakes: []
     }
   },
   watch: {
@@ -107,10 +117,35 @@ export default {
     }
   },
   created() {
+    this.initSnow()
     this.getCode()
     this.getCookie()
   },
   methods: {
+    // 随机生成雪花位置/速度/大小，纯 CSS 动画驱动
+    initSnow() {
+      const count = 48
+      const flakes = []
+      for (let i = 0; i < count; i++) {
+        const size = 10 + Math.random() * 14
+        const left = Math.random() * 100
+        const delay = -Math.random() * 12
+        const duration = 8 + Math.random() * 12
+        const drift = (Math.random() * 60 - 30).toFixed(1)
+        const opacity = (0.35 + Math.random() * 0.55).toFixed(2)
+        flakes.push({
+          style: {
+            left: left + '%',
+            fontSize: size + 'px',
+            opacity,
+            animationDelay: delay + 's',
+            animationDuration: duration + 's',
+            '--drift': drift + 'px'
+          }
+        })
+      }
+      this.snowflakes = flakes
+    },
     getCode() {
       getCodeImg().then(res => {
         this.captchaEnabled = res.captchaEnabled === undefined ? true : res.captchaEnabled
@@ -160,22 +195,64 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 .login {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   height: 100%;
-  background-image: url("../assets/images/login-background.jpg");
+  overflow: hidden;
+  // 冰雪登录：深蓝→霜蓝渐变 + 雪点光斑
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.35) 0, transparent 28%),
+    radial-gradient(circle at 82% 18%, rgba(190, 230, 250, 0.4) 0, transparent 32%),
+    radial-gradient(circle at 70% 78%, rgba(255, 255, 255, 0.22) 0, transparent 36%),
+    linear-gradient(155deg, #0d2f44 0%, #1a5a78 42%, #5eb3d4 78%, #d7eef8 100%);
   background-size: cover;
 }
+
+.snow-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -2em;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(190, 230, 250, 0.85);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  user-select: none;
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--drift, 20px), 105vh, 0) rotate(360deg);
+  }
+}
+
 .title {
   margin: 0px auto 30px auto;
   text-align: center;
-  color: #707070;
+  color: #163a52;
+  letter-spacing: 1px;
 }
 
 .login-form {
-  border-radius: 6px;
-  background: #ffffff;
+  position: relative;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 12px 40px rgba(13, 47, 68, 0.28);
   width: 400px;
   padding: 25px 25px 5px 25px;
   z-index: 1;
@@ -212,10 +289,12 @@ export default {
   bottom: 0;
   width: 100%;
   text-align: center;
-  color: #fff;
+  color: #e8f6fc;
   font-family: Arial;
   font-size: 12px;
   letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(13, 47, 68, 0.35);
+  z-index: 1;
 }
 .login-code-img {
   height: 38px;

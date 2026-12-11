@@ -132,8 +132,8 @@ export default {
   height: 50px;
   overflow: hidden;
   position: relative;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  background: linear-gradient(180deg, #ffffff 0%, #f2f8fc 100%);
+  box-shadow: 0 1px 4px rgba(22, 58, 82, 0.08);
   display: flex;
   align-items: center;
   // padding: 0 8px;

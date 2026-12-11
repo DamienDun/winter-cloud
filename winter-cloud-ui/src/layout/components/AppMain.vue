@@ -51,6 +51,7 @@ export default {
   width: 100%;
   position: relative;
   overflow: hidden;
+  background: #eef5fa;
 }
 
 .fixed-header + .app-main {
