@@ -1,6 +1,6 @@
 package com.winter.cloud.chat;
 
-import com.winter.cloud.common.security.annotation.EnableRyFeignClients;
+import com.winter.cloud.common.security.annotation.EnableWinterFeignClients;
 import com.winter.cloud.common.security.config.ApplicationConfig;
 import com.winter.cloud.common.security.feign.FeignAutoConfiguration;
 import com.winter.cloud.common.swagger.annotation.ApiGroup;
@@ -28,7 +28,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @Import({ApplicationConfig.class, FeignAutoConfiguration.class})
 @MapperScan("com.winter.cloud.chat.mapper")
-@EnableRyFeignClients
+@EnableWinterFeignClients
 @SpringBootApplication
 public class WinterChatApplication {
     public static void main(String[] args) {

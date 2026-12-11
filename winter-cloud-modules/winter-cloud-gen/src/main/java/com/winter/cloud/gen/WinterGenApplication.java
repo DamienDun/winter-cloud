@@ -1,7 +1,7 @@
 package com.winter.cloud.gen;
 
 import com.winter.cloud.common.security.annotation.EnableCustomConfig;
-import com.winter.cloud.common.security.annotation.EnableRyFeignClients;
+import com.winter.cloud.common.security.annotation.EnableWinterFeignClients;
 import com.winter.cloud.common.swagger.annotation.ApiGroup;
 import com.winter.cloud.common.swagger.annotation.EnableWinterSwagger;
 import org.springframework.boot.SpringApplication;
@@ -20,7 +20,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
                 @ApiGroup(groupName = "代码生成模块", packages = {"com.winter.cloud.gen.controller"}),
         })
 @EnableCustomConfig
-@EnableRyFeignClients
+@EnableWinterFeignClients
 @SpringBootApplication
 public class WinterGenApplication {
     public static void main(String[] args) {

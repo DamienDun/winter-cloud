@@ -1,6 +1,6 @@
 package com.winter.cloud.auth;
 
-import com.winter.cloud.common.security.annotation.EnableRyFeignClients;
+import com.winter.cloud.common.security.annotation.EnableWinterFeignClients;
 import com.winter.cloud.common.swagger.annotation.ApiGroup;
 import com.winter.cloud.common.swagger.annotation.EnableWinterSwagger;
 import org.springframework.boot.SpringApplication;
@@ -19,7 +19,7 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
         groups = {
                 @ApiGroup(groupName = "认证授权模块", packages = {"com.winter.cloud.auth.controller"}),
         })
-@EnableRyFeignClients
+@EnableWinterFeignClients
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 public class WinterAuthApplication {
     public static void main(String[] args) {

@@ -1,7 +1,7 @@
 package com.winter.cloud.system;
 
 import com.winter.cloud.common.security.annotation.EnableCustomConfig;
-import com.winter.cloud.common.security.annotation.EnableRyFeignClients;
+import com.winter.cloud.common.security.annotation.EnableWinterFeignClients;
 import com.winter.cloud.common.swagger.annotation.ApiGroup;
 import com.winter.cloud.common.swagger.annotation.EnableWinterSwagger;
 import org.springframework.boot.SpringApplication;
@@ -20,7 +20,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
                 @ApiGroup(groupName = "系统模块", packages = {"com.winter.cloud.system.controller"}),
         })
 @EnableCustomConfig
-@EnableRyFeignClients
+@EnableWinterFeignClients
 @SpringBootApplication
 public class WinterSystemApplication {
     public static void main(String[] args) {

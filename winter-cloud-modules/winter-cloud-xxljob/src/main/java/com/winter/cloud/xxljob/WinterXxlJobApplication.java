@@ -1,7 +1,7 @@
 package com.winter.cloud.xxljob;
 
 import com.winter.cloud.common.security.annotation.EnableCustomConfig;
-import com.winter.cloud.common.security.annotation.EnableRyFeignClients;
+import com.winter.cloud.common.security.annotation.EnableWinterFeignClients;
 import com.winter.cloud.common.swagger.annotation.ApiGroup;
 import com.winter.cloud.common.swagger.annotation.EnableWinterSwagger;
 import org.springframework.boot.SpringApplication;
@@ -18,7 +18,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
                 @ApiGroup(groupName = "XXL-JOB管理模块", packages = {"com.winter.cloud.xxljob.controller"}),
         })
 @EnableCustomConfig
-@EnableRyFeignClients
+@EnableWinterFeignClients
 @SpringBootApplication
 public class WinterXxlJobApplication {
     public static void main(String[] args) {

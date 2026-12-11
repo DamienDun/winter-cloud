@@ -1,6 +1,6 @@
 package com.winter.cloud.datasource;
 
-import com.winter.cloud.common.security.annotation.EnableRyFeignClients;
+import com.winter.cloud.common.security.annotation.EnableWinterFeignClients;
 import com.winter.cloud.common.security.config.ApplicationConfig;
 import com.winter.cloud.common.security.feign.FeignAutoConfiguration;
 import com.winter.cloud.common.swagger.annotation.ApiGroup;
@@ -31,7 +31,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @EnableAsync
 @Import({ApplicationConfig.class, FeignAutoConfiguration.class})
 @MapperScan("com.winter.cloud.datasource.mapper")
-@EnableRyFeignClients
+@EnableWinterFeignClients
 @SpringBootApplication
 public class WinterDatasourceApplication {
     public static void main(String[] args) {
