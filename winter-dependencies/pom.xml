@@ -6,14 +6,14 @@
 
     <groupId>com.winter</groupId>
     <artifactId>winter-dependencies</artifactId>
-    <version>3.6.7</version>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
 
     <name>winter-dependencies</name>
     <description>Winter-Cloud dependency BOM</description>
 
     <properties>
-        <winter.version>3.6.7</winter.version>
+        <winter.version>1.0.0</winter.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>1.8</java.version>
