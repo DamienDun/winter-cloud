@@ -3,7 +3,7 @@
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <groupId>com.winter</groupId>
+        <groupId>com.winter.cloud</groupId>
         <artifactId>winter-cloud-api</artifactId>
         <version>1.0.0</version>
     </parent>
@@ -17,7 +17,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-core</artifactId>
         </dependency>
     </dependencies>

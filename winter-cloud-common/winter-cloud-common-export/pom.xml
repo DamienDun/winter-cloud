@@ -3,7 +3,7 @@
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <groupId>com.winter</groupId>
+        <groupId>com.winter.cloud</groupId>
         <artifactId>winter-cloud-common</artifactId>
         <version>1.0.0</version>
     </parent>
@@ -14,28 +14,28 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-redis</artifactId>
         </dependency>
         <!-- 可选：上传导出结果到文件服务，实现多节点共享下载 -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-api-system</artifactId>
             <optional>true</optional>
         </dependency>
         <!-- 公共 ExportController 鉴权（AuthUtil / SecurityUtils） -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-security</artifactId>
             <optional>true</optional>
         </dependency>
         <!-- 提交导出写操作日志（@Log）；无 common-log 的服务仅不做切面记录 -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-log</artifactId>
             <optional>true</optional>
         </dependency>

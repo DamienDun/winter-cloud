@@ -3,7 +3,7 @@
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <groupId>com.winter</groupId>
+        <groupId>com.winter.cloud</groupId>
         <artifactId>winter-cloud-modules</artifactId>
         <version>1.0.0</version>
     </parent>
@@ -55,31 +55,31 @@
 
         <!-- 多数据源 / Druid -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-datasource</artifactId>
         </dependency>
 
         <!-- DefaultBaseEntity / 审计填充 / DefaultBaseMapper -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-mybatis</artifactId>
         </dependency>
 
         <!-- HeaderInterceptor：把网关传入的 user_id 写入 SecurityContext，供审计填充 -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-security</artifactId>
         </dependency>
 
         <!-- 公共导出提交写操作日志（@Log / LogAspect） -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-log</artifactId>
         </dependency>
 
         <!-- 统一对象存储；云厂商 SDK 在 file-storage 中为 optional，此处按需引入 -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-file-storage</artifactId>
         </dependency>
         <!-- 当前启用 MinIO 通道：minio + okhttp3/okio（版本见 winter-dependencies） -->
@@ -104,13 +104,13 @@
 
         <!-- 异步/同步 Excel 导出公共组件 -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-export</artifactId>
         </dependency>
 
         <!-- Redis：大文件分片分布式锁依赖 Redisson -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-redis</artifactId>
         </dependency>
         <dependency>
@@ -120,13 +120,13 @@
 
         <!-- Winter Api System -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-api-system</artifactId>
         </dependency>
 
         <!-- Winter Common Swagger -->
         <dependency>
-            <groupId>com.winter</groupId>
+            <groupId>com.winter.cloud</groupId>
             <artifactId>winter-cloud-common-swagger</artifactId>
         </dependency>
 

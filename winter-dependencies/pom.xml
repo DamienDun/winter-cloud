@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.winter</groupId>
+    <groupId>com.winter.cloud</groupId>
     <artifactId>winter-dependencies</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
@@ -366,87 +366,87 @@
 
             <!-- Winter-Cloud first-party modules -->
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-core</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-swagger</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-security</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-sensitive</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-datascope</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-datasource</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-mybatis</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-seata</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-log</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-redis</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-file-storage</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-dingtalk</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-web</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-export</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-api-system</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-api-xxljob</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.winter</groupId>
+                <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-api-chat</artifactId>
                 <version>${winter.version}</version>
             </dependency>
