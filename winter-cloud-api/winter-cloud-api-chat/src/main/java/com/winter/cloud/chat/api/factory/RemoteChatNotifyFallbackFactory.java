@@ -1,7 +1,7 @@
 package com.winter.cloud.chat.api.factory;
 
 import com.winter.cloud.chat.api.RemoteChatNotifyService;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.openfeign.FallbackFactory;

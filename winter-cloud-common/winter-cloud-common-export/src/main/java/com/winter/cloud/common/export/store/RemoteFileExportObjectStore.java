@@ -1,6 +1,6 @@
 package com.winter.cloud.common.export.store;
 
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.common.core.exception.ServiceException;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.export.config.ExportProperties;

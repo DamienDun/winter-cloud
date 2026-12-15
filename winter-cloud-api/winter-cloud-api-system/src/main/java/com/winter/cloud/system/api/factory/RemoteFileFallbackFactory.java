@@ -1,6 +1,6 @@
 package com.winter.cloud.system.api.factory;
 
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.system.api.RemoteFileService;
 import com.winter.cloud.system.api.domain.SysFile;
 import org.slf4j.Logger;

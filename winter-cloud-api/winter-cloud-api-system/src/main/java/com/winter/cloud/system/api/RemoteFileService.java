@@ -1,7 +1,7 @@
 package com.winter.cloud.system.api;
 
 import com.winter.cloud.common.core.constant.ServiceNameConstants;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.system.api.domain.SysFile;
 import com.winter.cloud.system.api.factory.RemoteFileFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;

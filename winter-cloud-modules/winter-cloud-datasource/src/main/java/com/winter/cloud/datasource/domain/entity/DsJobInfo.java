@@ -3,7 +3,7 @@ package com.winter.cloud.datasource.domain.entity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.winter.cloud.common.mybatis.domain.entity.DefaultBaseEntity;
+import com.winter.cloud.common.core.domain.entity.DefaultBaseEntity;
 import com.winter.cloud.datasource.domain.dto.DsJobFieldMapping;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;

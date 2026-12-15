@@ -2,7 +2,7 @@ package com.winter.cloud.file.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.winter.cloud.common.core.utils.StringUtils;
-import com.winter.cloud.common.mybatis.domain.entity.DefaultBaseEntity;
+import com.winter.cloud.common.core.domain.entity.DefaultBaseEntity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

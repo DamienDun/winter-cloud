@@ -5,7 +5,7 @@ import com.winter.cloud.common.core.exception.base.BaseException;
 import com.winter.cloud.common.core.utils.ExceptionUtil;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.filestorage.*;
-import com.winter.cloud.common.filestorage.support.exception.NotSupportException;
+import com.winter.cloud.common.core.exception.NotSupportException;
 import org.apache.commons.io.IOUtils;
 import org.csource.common.NameValuePair;
 import org.csource.fastdfs.ClientGlobal;

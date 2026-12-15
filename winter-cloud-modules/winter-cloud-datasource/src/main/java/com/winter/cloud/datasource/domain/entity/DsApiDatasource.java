@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import com.winter.cloud.common.mybatis.domain.entity.DefaultBaseEntity;
+import com.winter.cloud.common.core.domain.entity.DefaultBaseEntity;
 import com.winter.cloud.datasource.domain.dto.DsApiRelyItem;
 import com.winter.cloud.datasource.domain.dto.DsApiReqParams;
 import io.swagger.v3.oas.annotations.media.Schema;

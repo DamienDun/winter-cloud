@@ -1,8 +1,8 @@
 package com.winter.cloud.common.filestorage.dto;
 
-import com.winter.cloud.common.filestorage.support.constant.StorageConstants;
-import com.winter.cloud.common.filestorage.support.domain.PrimaryKey;
+import com.winter.cloud.common.core.domain.audit.PrimaryKey;
 import com.winter.cloud.common.core.utils.StringUtils;
+import com.winter.cloud.common.filestorage.support.constant.StorageConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.winter.cloud.common.core.constant.SecurityConstants;
 import com.winter.cloud.common.core.constant.ServiceNameConstants;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.system.api.domain.SysUser;
 
 import java.util.List;

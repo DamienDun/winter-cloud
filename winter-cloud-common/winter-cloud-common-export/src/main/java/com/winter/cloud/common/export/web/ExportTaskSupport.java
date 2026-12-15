@@ -1,6 +1,6 @@
 package com.winter.cloud.common.export.web;
 
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.common.core.web.domain.AjaxResult;
 import com.winter.cloud.common.export.domain.ExportSubmitResult;
 import com.winter.cloud.common.export.domain.ExportTaskInfo;

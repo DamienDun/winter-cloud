@@ -3,7 +3,7 @@ package com.winter.cloud.auth.controller;
 import com.winter.cloud.auth.form.LoginBody;
 import com.winter.cloud.auth.form.RegisterBody;
 import com.winter.cloud.auth.service.SysLoginService;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.common.core.utils.JwtUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.security.auth.AuthUtil;

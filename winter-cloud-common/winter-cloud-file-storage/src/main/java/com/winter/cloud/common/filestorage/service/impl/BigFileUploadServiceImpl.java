@@ -21,7 +21,7 @@ import com.winter.cloud.common.filestorage.service.FsBigFileUploadTaskService;
 import com.winter.cloud.common.filestorage.support.cache.ProxyCache;
 import com.winter.cloud.common.filestorage.support.cache.ProxyCacheManager;
 import com.winter.cloud.common.filestorage.support.constant.StorageConstants;
-import com.winter.cloud.common.filestorage.support.exception.ExceptionUtils;
+import com.winter.cloud.common.core.exception.ExceptionUtils;
 import com.winter.cloud.common.filestorage.support.lock.DistributionLockCli;
 import com.winter.cloud.common.filestorage.support.web.DownloadFileInput;
 import com.winter.cloud.common.filestorage.support.web.DownloadUtils;

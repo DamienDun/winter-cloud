@@ -6,7 +6,7 @@ import com.winter.cloud.common.core.constant.CacheConstants;
 import com.winter.cloud.common.core.constant.Constants;
 import com.winter.cloud.common.core.constant.SecurityConstants;
 import com.winter.cloud.common.core.constant.UserConstants;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.common.core.enums.UserStatus;
 import com.winter.cloud.common.core.exception.ServiceException;
 import com.winter.cloud.common.core.text.Convert;

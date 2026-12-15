@@ -1,6 +1,6 @@
 package com.winter.cloud.common.filestorage.clients.local;
 
-import com.winter.cloud.common.filestorage.support.exception.ValidException;
+import com.winter.cloud.common.core.exception.ValidException;
 import com.winter.cloud.common.core.utils.ExceptionUtil;
 import com.winter.cloud.common.filestorage.support.utils.ResourceUtils;
 import com.winter.cloud.common.core.utils.StringUtils;

@@ -1,7 +1,7 @@
 package com.winter.cloud.file.controller;
 
 import com.winter.cloud.common.core.constant.Constants;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.common.core.utils.AutoMapUtils;
 import com.winter.cloud.common.core.web.controller.BaseController;
 import com.winter.cloud.common.core.web.domain.AjaxResult;

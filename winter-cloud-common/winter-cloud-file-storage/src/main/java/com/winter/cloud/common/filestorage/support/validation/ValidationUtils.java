@@ -1,6 +1,6 @@
 package com.winter.cloud.common.filestorage.support.validation;
 
-import com.winter.cloud.common.filestorage.support.exception.ExceptionUtils;
+import com.winter.cloud.common.core.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

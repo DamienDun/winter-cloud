@@ -1,7 +1,7 @@
 package com.winter.cloud.datasource.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.winter.cloud.common.mybatis.domain.entity.DefaultBaseEntity;
+import com.winter.cloud.common.core.domain.entity.DefaultBaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

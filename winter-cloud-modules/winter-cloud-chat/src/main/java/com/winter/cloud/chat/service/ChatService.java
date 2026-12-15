@@ -23,7 +23,7 @@ import com.winter.cloud.chat.mapper.ChatGroupJoinRequestMapper;
 import com.winter.cloud.chat.mapper.ChatGroupMapper;
 import com.winter.cloud.chat.mapper.ChatMessageMapper;
 import com.winter.cloud.common.core.constant.SecurityConstants;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.common.core.exception.ServiceException;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.redis.service.RedisService;

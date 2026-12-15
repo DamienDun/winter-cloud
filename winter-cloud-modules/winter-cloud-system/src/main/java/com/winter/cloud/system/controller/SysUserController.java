@@ -1,6 +1,6 @@
 package com.winter.cloud.system.controller;
 
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import com.winter.cloud.common.core.text.Convert;
 import com.winter.cloud.common.core.utils.DateUtils;
 import com.winter.cloud.common.core.utils.StringUtils;

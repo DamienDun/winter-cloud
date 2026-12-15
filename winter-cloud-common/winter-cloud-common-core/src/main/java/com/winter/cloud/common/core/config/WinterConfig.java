@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  * @author winter
  */
 @Component
-@ConfigurationProperties(prefix = com.winter.cloud.common.core.config.WinterConfig.PREFIX)
+@ConfigurationProperties(prefix = WinterConfig.PREFIX)
 public class WinterConfig {
 
     public static final String PREFIX = "winter";

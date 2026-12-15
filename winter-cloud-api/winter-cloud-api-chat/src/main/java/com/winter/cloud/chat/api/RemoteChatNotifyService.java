@@ -2,7 +2,7 @@ package com.winter.cloud.chat.api;
 
 import com.winter.cloud.chat.api.factory.RemoteChatNotifyFallbackFactory;
 import com.winter.cloud.common.core.constant.ServiceNameConstants;
-import com.winter.cloud.common.core.domain.R;
+import com.winter.cloud.common.core.web.domain.R;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
