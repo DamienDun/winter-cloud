@@ -29,5 +29,18 @@
             <artifactId>winter-cloud-common-core</artifactId>
         </dependency>
 
+        <!-- Redisson：分布式锁（optional，业务模块显式引入后生效） -->
+        <dependency>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
     </dependencies>
 </project>

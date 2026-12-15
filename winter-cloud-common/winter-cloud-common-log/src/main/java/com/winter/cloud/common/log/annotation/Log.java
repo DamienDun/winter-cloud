@@ -1,12 +1,9 @@
 package com.winter.cloud.common.log.annotation;
 
-import java.lang.annotation.Documented;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
 import com.winter.cloud.common.log.enums.BusinessType;
 import com.winter.cloud.common.log.enums.OperatorType;
+
+import java.lang.annotation.*;
 
 /**
  * 自定义操作日志记录注解
@@ -48,4 +45,9 @@ public @interface Log
      * 排除指定的请求参数
      */
     public String[] excludeParamNames() default {};
+
+    /**
+     * title 为空时，是否通过 Controller.getModuleName() 自动填充模块名
+     */
+    public boolean useServiceModuleName() default false;
 }

@@ -6,7 +6,8 @@ import com.winter.cloud.common.filestorage.service.BigFileUploadService;
 import com.winter.cloud.common.filestorage.service.FsBigFileUploadTaskService;
 import com.winter.cloud.common.filestorage.service.impl.BigFileUploadServiceImpl;
 import com.winter.cloud.common.filestorage.support.cache.ProxyCacheManager;
-import com.winter.cloud.common.filestorage.support.lock.DistributionLockCli;
+import com.winter.cloud.common.redis.configure.DistributionLockAutoConfiguration;
+import com.winter.cloud.common.redis.lock.DistributionLockCli;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -21,7 +22,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @AutoConfigureAfter({
         WinterStorageAutoConfiguration.class,
-        WinterStorageLockConfiguration.class,
+        DistributionLockAutoConfiguration.class,
         WinterStorageMybatisConfiguration.class
 })
 @ConditionalOnBean({

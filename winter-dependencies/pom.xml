@@ -72,6 +72,7 @@
         <clickhouse.jdbc.version>0.2.4</clickhouse.jdbc.version>
         <redisson.version>3.16.3</redisson.version>
         <proguard.version>6.2.2</proguard.version>
+        <xxl.job.core.version>2.3.0</xxl.job.core.version>
     </properties>
 
     <dependencyManagement>
@@ -362,6 +363,12 @@
                 <groupId>com.oracle.database.jdbc</groupId>
                 <artifactId>ojdbc8</artifactId>
                 <version>${oracle.jdbc.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.xuxueli</groupId>
+                <artifactId>xxl-job-core</artifactId>
+                <version>${xxl.job.core.version}</version>
             </dependency>
 
             <!-- Winter-Cloud first-party modules -->

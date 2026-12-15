@@ -33,5 +33,9 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.winter.cloud</groupId>
+            <artifactId>winter-cloud-common-log</artifactId>
+        </dependency>
     </dependencies>
 </project>

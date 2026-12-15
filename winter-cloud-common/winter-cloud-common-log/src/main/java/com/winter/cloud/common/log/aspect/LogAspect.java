@@ -1,14 +1,21 @@
 package com.winter.cloud.common.log.aspect;
 
-import java.util.Collection;
-import java.util.Map;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
+import com.alibaba.fastjson2.JSON;
+import com.winter.cloud.common.core.text.Convert;
+import com.winter.cloud.common.core.utils.ExceptionUtil;
+import com.winter.cloud.common.core.utils.ServletUtils;
+import com.winter.cloud.common.core.utils.StringUtils;
+import com.winter.cloud.common.core.utils.ip.IpUtils;
 import com.winter.cloud.common.log.annotation.Log;
+import com.winter.cloud.common.log.enums.BusinessStatus;
 import com.winter.cloud.common.log.filter.PropertyPreExcludeFilter;
 import com.winter.cloud.common.log.service.AsyncLogService;
 import com.winter.cloud.common.log.support.LogContext;
+import com.winter.cloud.common.security.utils.SecurityUtils;
+import com.winter.cloud.system.api.domain.SysDept;
+import com.winter.cloud.system.api.domain.SysOperLog;
+import com.winter.cloud.system.api.domain.SysUser;
+import com.winter.cloud.system.api.model.LoginUser;
 import org.apache.commons.lang3.ArrayUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
@@ -23,15 +30,12 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
-import com.alibaba.fastjson2.JSON;
-import com.winter.cloud.common.core.text.Convert;
-import com.winter.cloud.common.core.utils.ExceptionUtil;
-import com.winter.cloud.common.core.utils.ServletUtils;
-import com.winter.cloud.common.core.utils.StringUtils;
-import com.winter.cloud.common.core.utils.ip.IpUtils;
-import com.winter.cloud.common.log.enums.BusinessStatus;
-import com.winter.cloud.common.security.utils.SecurityUtils;
-import com.winter.cloud.system.api.domain.SysOperLog;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.Map;
 
 /**
  * 操作日志记录处理
@@ -52,6 +56,9 @@ public class LogAspect
 
     /** 参数最大长度限制 */
     private static final int PARAM_MAX_LENGTH = 2000;
+
+    /** 与 DefaultController.getModuleName 约定一致，避免 log 模块反向依赖 mybatis */
+    private static final String METHOD_GET_MODULE_NAME = "getModuleName";
 
     @Autowired
     private AsyncLogService asyncLogService;
@@ -99,11 +106,8 @@ public class LogAspect
             String ip = IpUtils.getIpAddr();
             operLog.setOperIp(ip);
             operLog.setOperUrl(StringUtils.substring(ServletUtils.getRequest().getRequestURI(), 0, 255));
-            String username = SecurityUtils.getUsername();
-            if (StringUtils.isNotBlank(username))
-            {
-                operLog.setOperName(username);
-            }
+            // 匿名/内调场景可能无登录态，容错跳过操作人与部门填充
+            fillOperator(operLog);
 
             if (e != null)
             {
@@ -146,9 +150,8 @@ public class LogAspect
     {
         // 设置action动作
         operLog.setBusinessType(log.businessType().ordinal());
-        // 设置标题：优先取 LogContext 动态标题（如公共导出接口按 Handler 区分模块）
-        String dynamicTitle = LogContext.getTitle();
-        operLog.setTitle(StringUtils.isNotEmpty(dynamicTitle) ? dynamicTitle : log.title());
+        // 标题优先级：LogContext 动态标题 > 注解 title > useServiceModuleName 取 getModuleName()
+        operLog.setTitle(resolveTitle(joinPoint, log));
         // 设置操作人类别
         operLog.setOperatorType(log.operatorType().ordinal());
         // 是否需要保存request，参数和值
@@ -162,6 +165,65 @@ public class LogAspect
         {
             operLog.setJsonResult(StringUtils.substring(JSON.toJSONString(jsonResult), 0, 2000));
         }
+    }
+
+    /**
+     * 填充操作人与部门；无登录态时跳过，避免切面本身失败。
+     */
+    private void fillOperator(SysOperLog operLog)
+    {
+        LoginUser loginUser = null;
+        try
+        {
+            loginUser = SecurityUtils.getLoginUser();
+        }
+        catch (Exception ex)
+        {
+            log.debug("获取不到当前登录用户信息,跳过操作人名称的填充");
+        }
+        if (loginUser == null)
+        {
+            return;
+        }
+        if (StringUtils.isNotBlank(loginUser.getUsername()))
+        {
+            operLog.setOperName(loginUser.getUsername());
+        }
+        SysUser currentUser = loginUser.getSysUser();
+        if (currentUser != null)
+        {
+            SysDept dept = currentUser.getDept();
+            if (dept != null && StringUtils.isNotEmpty(dept.getDeptName()))
+            {
+                operLog.setDeptName(dept.getDeptName());
+            }
+        }
+    }
+
+    /**
+     * 解析操作日志标题。
+     */
+    private String resolveTitle(JoinPoint joinPoint, Log controllerLog)
+    {
+        String title = LogContext.getTitle();
+        if (StringUtils.isEmpty(title))
+        {
+            title = controllerLog.title();
+        }
+        if (StringUtils.isEmpty(title) && controllerLog.useServiceModuleName())
+        {
+            try
+            {
+                Method getModuleName = joinPoint.getTarget().getClass().getMethod(METHOD_GET_MODULE_NAME);
+                Object moduleName = getModuleName.invoke(joinPoint.getTarget());
+                title = moduleName == null ? "" : String.valueOf(moduleName);
+            }
+            catch (Exception ex)
+            {
+                log.debug("useServiceModuleName=true 但无法调用 {}: {}", METHOD_GET_MODULE_NAME, ex.getMessage());
+            }
+        }
+        return title;
     }
 
     /**
