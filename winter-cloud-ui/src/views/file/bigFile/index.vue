@@ -64,14 +64,14 @@
         </template>
       </el-table-column>
       <el-table-column label="MD5" align="center" prop="fileMd5" width="140" :show-overflow-tooltip="true" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="160">
+      <el-table-column label="创建时间" align="center" prop="gmtCreate" width="160">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+          <span>{{ parseTime(scope.row.gmtCreate) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="修改时间" align="center" prop="updateTime" width="160">
+      <el-table-column label="修改时间" align="center" prop="gmtModified" width="160">
         <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.updateTime) }}</span>
+          <span>{{ parseTime(scope.row.gmtModified) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
@@ -117,8 +117,8 @@
         </el-descriptions-item>
         <el-descriptions-item label="MD5">{{ form.fileMd5 }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ parseTime(form.createTime) }}</el-descriptions-item>
-        <el-descriptions-item label="更新时间">{{ parseTime(form.updateTime) }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ parseTime(form.gmtCreate) }}</el-descriptions-item>
+        <el-descriptions-item label="更新时间">{{ parseTime(form.gmtModified) }}</el-descriptions-item>
       </el-descriptions>
       <div slot="footer" class="dialog-footer">
         <el-button v-if="form && canPreview(form)" type="primary" plain icon="el-icon-zoom-in" @click="handlePreview(form)">预 览</el-button>

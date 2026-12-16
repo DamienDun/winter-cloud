@@ -20,7 +20,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -53,9 +52,7 @@ public class FsBigFileUploadTaskServiceImpl implements FsBigFileUploadTaskServic
     @Override
     public FsBigFileUploadTaskInput add(FsBigFileUploadTaskInput input) {
         FsBigFileUploadTask entity = AutoMapUtils.map(input, FsBigFileUploadTask.class);
-        Date now = new Date();
-        entity.setCreateTime(now);
-        entity.setUpdateTime(now);
+        // gmtCreate / createdUserId 等由 MetaObjectHandler 填充
         fsBigFileUploadTaskMapper.insert(entity);
         input.setId(entity.getId());
         return input;
@@ -104,8 +101,8 @@ public class FsBigFileUploadTaskServiceImpl implements FsBigFileUploadTaskServic
             return;
         }
         task.setStatus(FsBigFileUploadTaskStatusEnum.CANCEL.getCode());
-        task.setUpdateTime(new Date());
         fsBigFileUploadTaskMapper.updateById(task);
+        // 逻辑删除：is_deleted / gmt_delete / deleted_user_id 由 MetaObjectHandler 填充
         fsBigFileUploadTaskMapper.deleteById(id);
     }
 
@@ -122,7 +119,7 @@ public class FsBigFileUploadTaskServiceImpl implements FsBigFileUploadTaskServic
                 .like(StringUtils.isNotEmpty(query.getFilePath()), FsBigFileUploadTask::getFilePath, query.getFilePath())
                 .like(StringUtils.isNotEmpty(query.getAccessPath()), FsBigFileUploadTask::getAccessPath, query.getAccessPath());
         }
-        wrapper.orderByDesc(FsBigFileUploadTask::getCreateTime);
+        wrapper.orderByDesc(FsBigFileUploadTask::getGmtCreate);
         return fsBigFileUploadTaskMapper.selectList(wrapper);
     }
 
@@ -216,7 +213,7 @@ public class FsBigFileUploadTaskServiceImpl implements FsBigFileUploadTaskServic
     private void fillProgress(FsBigFileUploadTask task, Long completeBytes, Integer status, Set<Integer> uploadedPartNumberList) {
         task.setCompleteBytes(completeBytes);
         task.setStatus(status);
-        task.setUpdateTime(new Date());
+        // gmtModified / modifiedUserId 由 MetaObjectHandler 在 updateById 时填充
         if (!CollectionUtils.isEmpty(uploadedPartNumberList)) {
             task.setUploadedPartNumbers(uploadedPartNumberList.stream()
                     .sorted()

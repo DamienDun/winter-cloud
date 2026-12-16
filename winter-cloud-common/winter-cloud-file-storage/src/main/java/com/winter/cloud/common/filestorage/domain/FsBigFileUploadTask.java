@@ -1,7 +1,7 @@
 package com.winter.cloud.common.filestorage.domain;
 
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.winter.cloud.common.filestorage.support.domain.StorageBaseEntity;
+import com.winter.cloud.common.core.domain.entity.DefaultBaseEntity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -19,7 +19,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @TableName("fs_big_file_upload_task")
-public class FsBigFileUploadTask extends StorageBaseEntity {
+public class FsBigFileUploadTask extends DefaultBaseEntity {
 
     /**
      * 分片上传的uploadId

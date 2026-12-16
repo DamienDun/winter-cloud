@@ -18,12 +18,29 @@ CREATE TABLE IF NOT EXISTS `fs_big_file_upload_task` (
   `uploaded_part_numbers` text COMMENT '已上传分片编号',
   `status` int(11) DEFAULT NULL COMMENT '状态:0取消;1新建;2上传中;3完成',
   `remark` varchar(255) DEFAULT NULL COMMENT '备注',
-  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
-  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `is_deleted` tinyint(4) DEFAULT 0 COMMENT '是否删除;0未删;1已删',
+  `gmt_create` datetime DEFAULT NULL COMMENT '创建时间',
+  `gmt_modified` datetime DEFAULT NULL COMMENT '更新时间',
+  `gmt_delete` datetime DEFAULT NULL COMMENT '删除时间',
+  `created_user_id` bigint(20) DEFAULT NULL COMMENT '创建人',
+  `modified_user_id` bigint(20) DEFAULT NULL COMMENT '更新人',
+  `deleted_user_id` bigint(20) DEFAULT NULL COMMENT '删除人',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_file_md5` (`file_md5`),
-  KEY `idx_upload_id` (`upload_id`)
+  KEY `idx_upload_id` (`upload_id`),
+  KEY `idx_is_deleted` (`is_deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='大文件分片上传任务';
+
+-- 若已存在旧版 fs_big_file_upload_task（create_time/update_time），可执行以下迁移：
+-- ALTER TABLE `fs_big_file_upload_task`
+--   CHANGE COLUMN `create_time` `gmt_create` datetime DEFAULT NULL COMMENT '创建时间',
+--   CHANGE COLUMN `update_time` `gmt_modified` datetime DEFAULT NULL COMMENT '更新时间',
+--   ADD COLUMN `is_deleted` tinyint(4) DEFAULT 0 COMMENT '是否删除;0未删;1已删' AFTER `remark`,
+--   ADD COLUMN `gmt_delete` datetime DEFAULT NULL COMMENT '删除时间' AFTER `gmt_modified`,
+--   ADD COLUMN `created_user_id` bigint(20) DEFAULT NULL COMMENT '创建人' AFTER `gmt_delete`,
+--   ADD COLUMN `modified_user_id` bigint(20) DEFAULT NULL COMMENT '更新人' AFTER `created_user_id`,
+--   ADD COLUMN `deleted_user_id` bigint(20) DEFAULT NULL COMMENT '删除人' AFTER `modified_user_id`,
+--   ADD KEY `idx_is_deleted` (`is_deleted`);
 
 CREATE TABLE IF NOT EXISTS `fs_resource_file` (
   `id` bigint(20) NOT NULL COMMENT '主键',
