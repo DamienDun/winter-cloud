@@ -1,6 +1,8 @@
 package com.winter.cloud.gateway;
 
+import com.winter.cloud.common.core.config.TokenConfig;
 import org.springframework.boot.SpringApplication;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 
@@ -10,6 +12,7 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
  * @author Winter
  */
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
+@Import(TokenConfig.class)
 public class WinterGatewayApplication {
     public static void main(String[] args) {
         SpringApplication.run(WinterGatewayApplication.class, args);

@@ -5,8 +5,10 @@ import com.winter.cloud.common.core.constant.TokenConstants;
 import com.winter.cloud.common.core.constant.UserConstants;
 import com.winter.cloud.common.core.context.SecurityContextHolder;
 import com.winter.cloud.common.core.utils.ServletUtils;
+import com.winter.cloud.common.core.utils.SpringUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.system.api.model.LoginUser;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import javax.servlet.http.HttpServletRequest;
@@ -16,66 +18,76 @@ import javax.servlet.http.HttpServletRequest;
  *
  * @author ruoyi
  */
-public class SecurityUtils
-{
+public class SecurityUtils {
     /**
      * 获取用户ID
      */
-    public static Long getUserId()
-    {
+    public static Long getUserId() {
         return SecurityContextHolder.getUserId();
     }
 
     /**
      * 获取用户名称
      */
-    public static String getUsername()
-    {
+    public static String getUsername() {
         return SecurityContextHolder.getUserName();
     }
 
     /**
      * 获取用户key
      */
-    public static String getUserKey()
-    {
+    public static String getUserKey() {
         return SecurityContextHolder.getUserKey();
     }
 
     /**
      * 获取登录用户信息
      */
-    public static LoginUser getLoginUser()
-    {
+    public static LoginUser getLoginUser() {
         return SecurityContextHolder.get(SecurityConstants.LOGIN_USER, LoginUser.class);
     }
 
     /**
      * 获取请求token
      */
-    public static String getToken()
-    {
+    public static String getToken() {
         return getToken(ServletUtils.getRequest());
     }
 
     /**
      * 根据request获取请求token
      */
-    public static String getToken(HttpServletRequest request)
-    {
-        // 从header获取token标识
-        String token = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
+    public static String getToken(HttpServletRequest request) {
+        // 优先读 Nacos token.header，兼容默认 Authorization
+        String token = request.getHeader(resolveTokenHeader());
+        if (StringUtils.isEmpty(token)) {
+            token = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
+        }
         return replaceTokenPrefix(token);
+    }
+
+    /**
+     * 解析令牌请求头名称（与 Nacos token.header 一致）
+     */
+    public static String resolveTokenHeader() {
+        try {
+            Environment env = SpringUtils.getBean(Environment.class);
+            String header = env.getProperty("token.header");
+            if (StringUtils.isNotEmpty(header)) {
+                return header;
+            }
+        } catch (Exception ignored) {
+            // 非 Spring 上下文或未就绪时回退常量
+        }
+        return SecurityConstants.AUTHORIZATION_HEADER;
     }
 
     /**
      * 裁剪token前缀
      */
-    public static String replaceTokenPrefix(String token)
-    {
+    public static String replaceTokenPrefix(String token) {
         // 如果前端设置了令牌前缀，则裁剪掉前缀
-        if (StringUtils.isNotEmpty(token) && token.startsWith(TokenConstants.PREFIX))
-        {
+        if (StringUtils.isNotEmpty(token) && token.startsWith(TokenConstants.PREFIX)) {
             token = token.replaceFirst(TokenConstants.PREFIX, "");
         }
         return token;
@@ -86,8 +98,7 @@ public class SecurityUtils
      *
      * @return 结果
      */
-    public static boolean isAdmin()
-    {
+    public static boolean isAdmin() {
         return isAdmin(getUserId());
     }
 
@@ -97,8 +108,7 @@ public class SecurityUtils
      * @param userId 用户ID
      * @return 结果
      */
-    public static boolean isAdmin(Long userId)
-    {
+    public static boolean isAdmin(Long userId) {
         return UserConstants.isAdmin(userId);
     }
 
@@ -108,8 +118,7 @@ public class SecurityUtils
      * @param password 密码
      * @return 加密字符串
      */
-    public static String encryptPassword(String password)
-    {
+    public static String encryptPassword(String password) {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         return passwordEncoder.encode(password);
     }
@@ -117,12 +126,11 @@ public class SecurityUtils
     /**
      * 判断密码是否相同
      *
-     * @param rawPassword 真实密码
+     * @param rawPassword     真实密码
      * @param encodedPassword 加密后字符
      * @return 结果
      */
-    public static boolean matchesPassword(String rawPassword, String encodedPassword)
-    {
+    public static boolean matchesPassword(String rawPassword, String encodedPassword) {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         return passwordEncoder.matches(rawPassword, encodedPassword);
     }

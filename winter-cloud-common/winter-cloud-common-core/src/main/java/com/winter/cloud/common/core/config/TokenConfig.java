@@ -1,6 +1,7 @@
 package com.winter.cloud.common.core.config;
 
 import com.winter.cloud.common.core.constant.Constants;
+import com.winter.cloud.common.core.constant.SecurityConstants;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -25,7 +26,7 @@ public class TokenConfig {
     /**
      * 令牌自定义标识
      */
-    private String header = "Authorization";
+    private String header = SecurityConstants.AUTHORIZATION_HEADER;
 
     /**
      * 令牌前缀
