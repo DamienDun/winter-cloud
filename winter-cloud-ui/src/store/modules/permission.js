@@ -42,7 +42,8 @@ const permission = {
           rewriteRoutes.push({ path: '*', redirect: '/404', hidden: true })
           router.addRoutes(asyncRoutes)
           commit('SET_ROUTES', rewriteRoutes)
-          commit('SET_SIDEBAR_ROUTERS', constantRoutes.concat(sidebarRoutes))
+          // 常量侧栏含文件 / XXL-JOB / 数据源，去掉后端同 path 避免重复
+          commit('SET_SIDEBAR_ROUTERS', constantRoutes.concat(excludeConstantDuplicateMenus(sidebarRoutes)))
           commit('SET_DEFAULT_ROUTES', sidebarRoutes)
           commit('SET_TOPBAR_ROUTES', sidebarRoutes)
           resolve(rewriteRoutes)
@@ -50,6 +51,18 @@ const permission = {
       })
     }
   }
+}
+
+/** 常量侧栏已固定「文件管理 / XXL-JOB / 数据源管理」，去掉后端同 path 菜单避免重复 */
+function excludeConstantDuplicateMenus(routes) {
+  if (!Array.isArray(routes)) {
+    return []
+  }
+  const skip = new Set(['file', 'xxljob', 'datasource', '/file', '/xxljob', '/datasource'])
+  return routes.filter(r => {
+    const p = (r && r.path) || ''
+    return !skip.has(p)
+  })
 }
 
 // 遍历后台传来的路由字符串，转换为组件对象

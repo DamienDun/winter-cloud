@@ -120,6 +120,86 @@ export const constantRoutes = [
         meta: { title: '大文件上传', icon: 'upload' }
       }
     ]
+  },
+  {
+    path: '/xxljob',
+    component: Layout,
+    redirect: '/xxljob/dashboard',
+    name: 'XxlJob',
+    meta: { title: 'XXL-JOB', icon: 'job' },
+    children: [
+      {
+        path: 'dashboard',
+        component: () => import('@/views/xxljob/dashboard/index'),
+        name: 'XxlJobDashboard',
+        meta: { title: '运行报表', icon: 'dashboard' }
+      },
+      {
+        path: 'jobinfo',
+        component: () => import('@/views/xxljob/jobinfo/index'),
+        name: 'XxlJobInfo',
+        meta: { title: '任务管理', icon: 'list' }
+      },
+      {
+        path: 'joblog',
+        component: () => import('@/views/xxljob/joblog/index'),
+        name: 'XxlJobLog',
+        meta: { title: '调度日志', icon: 'log' }
+      },
+      {
+        path: 'jobgroup',
+        component: () => import('@/views/xxljob/jobgroup/index'),
+        name: 'XxlJobGroup',
+        meta: { title: '执行器管理', icon: 'tree' }
+      }
+    ]
+  },
+  // 与 XXL-JOB 同级，固定展示在其下方
+  {
+    path: '/datasource',
+    component: Layout,
+    redirect: '/datasource/info',
+    name: 'Datasource',
+    meta: { title: '数据源管理', icon: 'redis' },
+    alwaysShow: true,
+    children: [
+      {
+        path: 'info',
+        component: () => import('@/views/datasource/info/index'),
+        name: 'JdbcDatasource',
+        meta: { title: 'JDBC数据源', icon: 'redis' }
+      },
+      {
+        path: 'api',
+        component: () => import('@/views/datasource/api/index'),
+        name: 'ApiDatasource',
+        meta: { title: 'API数据源', icon: 'link' }
+      },
+      {
+        path: 'table',
+        component: () => import('@/views/datasource/table/index'),
+        name: 'DatasourceTable',
+        meta: { title: '表数据维护', icon: 'table' }
+      },
+      {
+        path: 'job',
+        component: () => import('@/views/datasource/job/index'),
+        name: 'DatasourceJob',
+        meta: { title: '作业信息', icon: 'job' }
+      },
+      {
+        path: 'jobLog',
+        component: () => import('@/views/datasource/jobLog/index'),
+        name: 'DatasourceJobLog',
+        meta: { title: '作业日志', icon: 'log' }
+      },
+      {
+        path: 'jobStats',
+        component: () => import('@/views/datasource/jobStats/index'),
+        name: 'DatasourceJobStats',
+        meta: { title: '作业统计', icon: 'chart' }
+      }
+    ]
   }
 ]
 
