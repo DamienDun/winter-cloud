@@ -23,6 +23,7 @@
         <module>winter-cloud-dingtalk</module>
         <module>winter-cloud-web</module>
         <module>winter-cloud-common-export</module>
+        <module>winter-cloud-common-xxljobhandler</module>
     </modules>
 
     <artifactId>winter-cloud-common</artifactId>

@@ -41,6 +41,8 @@
         <easyexcel.version>3.3.4</easyexcel.version>
         <transmittable-thread-local.version>2.14.4</transmittable-thread-local.version>
         <lombok.version>1.18.22</lombok.version>
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <knife4j.version>4.3.0</knife4j.version>
         <mybatisplus.version>3.5.1</mybatisplus.version>
         <mybatisplusjoin.version>1.2.4</mybatisplusjoin.version>
@@ -210,6 +212,21 @@
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok-mapstruct-binding</artifactId>
+                <version>${lombok-mapstruct-binding.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.modelmapper</groupId>
@@ -440,6 +457,11 @@
             <dependency>
                 <groupId>com.winter.cloud</groupId>
                 <artifactId>winter-cloud-common-export</artifactId>
+                <version>${winter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.winter.cloud</groupId>
+                <artifactId>winter-cloud-common-xxljobhandler</artifactId>
                 <version>${winter.version}</version>
             </dependency>
             <dependency>
