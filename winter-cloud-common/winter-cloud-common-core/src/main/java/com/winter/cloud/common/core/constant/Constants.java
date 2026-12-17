@@ -138,7 +138,7 @@ public interface Constants {
     String TOKEN_CREATE_JWT = "jwt";
 
     /**
-     * redis普通方式生成token(实际也是jwt,只是用了redis去缓存)
+     * redis 短 UUID 方式生成 token（客户端持有 UUID，LoginUser 缓存于 Redis）
      */
     String TOKEN_CREATE_REDIS = "redis";
 

@@ -1,17 +1,9 @@
 package com.winter.cloud.gateway.filter;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cloud.gateway.filter.GatewayFilterChain;
-import org.springframework.cloud.gateway.filter.GlobalFilter;
-import org.springframework.cloud.context.config.annotation.RefreshScope;
-import org.springframework.core.Ordered;
-import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.stereotype.Component;
-import org.springframework.web.server.ServerWebExchange;
 import com.winter.cloud.common.core.config.TokenConfig;
+import com.winter.cloud.common.core.config.WinterConfig;
 import com.winter.cloud.common.core.constant.CacheConstants;
+import com.winter.cloud.common.core.constant.Constants;
 import com.winter.cloud.common.core.constant.HttpStatus;
 import com.winter.cloud.common.core.constant.SecurityConstants;
 import com.winter.cloud.common.core.utils.JwtUtils;
@@ -19,11 +11,22 @@ import com.winter.cloud.common.core.utils.ServletUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.redis.service.RedisService;
 import com.winter.cloud.gateway.config.properties.IgnoreWhiteProperties;
+import com.winter.cloud.system.api.model.LoginUser;
 import io.jsonwebtoken.Claims;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
+import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 /**
- * 网关鉴权
+ * 网关鉴权（支持 JWT 与 redis UUID 短 token，Redis key 与 TokenService 一致）
  *
  * @author ruoyi
  */
@@ -40,10 +43,13 @@ public class AuthFilter implements GlobalFilter, Ordered {
     private RedisService redisService;
 
     /**
-     * Nacos token.*（header/prefix 等）
+     * Nacos token.*（header/prefix/createType 等）
      */
     @Autowired
     private TokenConfig tokenConfig;
+
+    @Autowired
+    private WinterConfig winterConfig;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -59,17 +65,39 @@ public class AuthFilter implements GlobalFilter, Ordered {
         if (StringUtils.isEmpty(token)) {
             return unauthorizedResponse(exchange, "令牌不能为空");
         }
-        Claims claims = JwtUtils.parseToken(token);
-        if (claims == null) {
-            return unauthorizedResponse(exchange, "令牌已过期或验证不正确！");
+
+        String userkey;
+        String userid;
+        String username;
+        // redis 短 UUID 不含 '.'；JWT 必含两个 '.'。按配置或形态自动分流
+        if (useRedisToken(token)) {
+            userkey = token;
+            LoginUser loginUser = redisService.getCacheObject(getTokenKey(userkey), LoginUser.class);
+            if (loginUser == null) {
+                return unauthorizedResponse(exchange, "登录状态已过期");
+            }
+            Long uid = loginUser.getUserId();
+            if (uid == null && loginUser.getUser() != null) {
+                uid = loginUser.getUser().getUserId();
+            }
+            userid = uid == null ? null : uid.toString();
+            username = loginUser.getUsername();
+            if (StringUtils.isEmpty(username) && loginUser.getUser() != null) {
+                username = loginUser.getUser().getUserName();
+            }
+        } else {
+            Claims claims = JwtUtils.parseToken(token);
+            if (claims == null) {
+                return unauthorizedResponse(exchange, "令牌已过期或验证不正确！");
+            }
+            userkey = JwtUtils.getUserKey(claims);
+            if (!redisService.hasKey(getTokenKey(userkey))) {
+                return unauthorizedResponse(exchange, "登录状态已过期");
+            }
+            userid = JwtUtils.getUserId(claims);
+            username = JwtUtils.getUserName(claims);
         }
-        String userkey = JwtUtils.getUserKey(claims);
-        boolean islogin = redisService.hasKey(getTokenKey(userkey));
-        if (!islogin) {
-            return unauthorizedResponse(exchange, "登录状态已过期");
-        }
-        String userid = JwtUtils.getUserId(claims);
-        String username = JwtUtils.getUserName(claims);
+
         if (StringUtils.isEmpty(userid) || StringUtils.isEmpty(username)) {
             return unauthorizedResponse(exchange, "令牌验证失败");
         }
@@ -102,10 +130,20 @@ public class AuthFilter implements GlobalFilter, Ordered {
     }
 
     /**
-     * 获取缓存key
+     * 与 TokenService 一致：{@code winter.name:login_tokens:} + uuid
      */
     private String getTokenKey(String token) {
-        return CacheConstants.LOGIN_TOKEN_KEY + token;
+        return winterConfig.joinKey(CacheConstants.LOGIN_TOKEN_KEY) + token;
+    }
+
+    /**
+     * createType=redis，或 token 形态不是 JWT 时走 Redis UUID
+     */
+    private boolean useRedisToken(String token) {
+        if (Constants.TOKEN_CREATE_REDIS.equalsIgnoreCase(tokenConfig.getCreateType())) {
+            return true;
+        }
+        return StringUtils.isNotEmpty(token) && token.indexOf('.') < 0;
     }
 
     /**

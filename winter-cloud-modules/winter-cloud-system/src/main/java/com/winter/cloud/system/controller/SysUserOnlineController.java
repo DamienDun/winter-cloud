@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.winter.cloud.common.core.config.WinterConfig;
 import com.winter.cloud.common.core.constant.CacheConstants;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.core.web.controller.BaseController;
@@ -41,16 +42,24 @@ public class SysUserOnlineController extends BaseController
     @Autowired
     private RedisService redisService;
 
+    @Autowired
+    private WinterConfig winterConfig;
+
+    /** 与 TokenService 一致的登录缓存前缀 */
+    private String loginTokenPrefix() {
+        return winterConfig.joinKey(CacheConstants.LOGIN_TOKEN_KEY);
+    }
+
     @RequiresPermissions("monitor:online:list")
     @GetMapping("/list")
     @Operation(summary = "获取在线用户列表")
     public TableDataInfo list(String ipaddr, String userName)
     {
-        Collection<String> keys = redisService.keys(CacheConstants.LOGIN_TOKEN_KEY + "*");
+        Collection<String> keys = redisService.keys(loginTokenPrefix() + "*");
         List<SysUserOnline> userOnlineList = new ArrayList<SysUserOnline>();
         for (String key : keys)
         {
-            LoginUser user = redisService.getCacheObject(key);
+            LoginUser user = redisService.getCacheObject(key, LoginUser.class);
             if (StringUtils.isNotEmpty(ipaddr) && StringUtils.isNotEmpty(userName))
             {
                 userOnlineList.add(userOnlineService.selectOnlineByInfo(ipaddr, userName, user));
@@ -82,7 +91,7 @@ public class SysUserOnlineController extends BaseController
     @Operation(summary = "强退用户")
     public AjaxResult forceLogout(@PathVariable String tokenId)
     {
-        redisService.deleteObject(CacheConstants.LOGIN_TOKEN_KEY + tokenId);
+        redisService.deleteObject(loginTokenPrefix() + tokenId);
         return success();
     }
 }

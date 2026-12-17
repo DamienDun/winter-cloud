@@ -1,12 +1,15 @@
 package com.winter.cloud.chat.websocket;
 
 import com.winter.cloud.chat.constant.ChatConstants;
+import com.winter.cloud.common.core.config.TokenConfig;
+import com.winter.cloud.common.core.config.WinterConfig;
 import com.winter.cloud.common.core.constant.CacheConstants;
+import com.winter.cloud.common.core.constant.Constants;
 import com.winter.cloud.common.core.constant.SecurityConstants;
-import com.winter.cloud.common.core.constant.TokenConstants;
 import com.winter.cloud.common.core.utils.JwtUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.redis.service.RedisService;
+import com.winter.cloud.system.api.model.LoginUser;
 import io.jsonwebtoken.Claims;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
@@ -21,15 +24,21 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
- * WS 握手鉴权：优先网关透传 Header，其次 query token
+ * WS 握手鉴权：优先网关透传 Header，其次 query/header token（兼容 jwt / redis）
  */
 @Component
 public class AuthHandshakeInterceptor implements HandshakeInterceptor {
 
     private final RedisService redisService;
 
-    public AuthHandshakeInterceptor(RedisService redisService) {
+    private final TokenConfig tokenConfig;
+
+    private final WinterConfig winterConfig;
+
+    public AuthHandshakeInterceptor(RedisService redisService, TokenConfig tokenConfig, WinterConfig winterConfig) {
         this.redisService = redisService;
+        this.tokenConfig = tokenConfig;
+        this.winterConfig = winterConfig;
     }
 
     @Override
@@ -41,18 +50,38 @@ public class AuthHandshakeInterceptor implements HandshakeInterceptor {
             HttpServletRequest servletRequest = ((ServletServerHttpRequest) request).getServletRequest();
             String token = servletRequest.getParameter("token");
             if (StringUtils.isEmpty(token)) {
-                token = servletRequest.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
+                String headerName = tokenConfig.getHeader();
+                token = servletRequest.getHeader(headerName);
+                if (StringUtils.isEmpty(token) && !SecurityConstants.AUTHORIZATION_HEADER.equalsIgnoreCase(headerName)) {
+                    token = servletRequest.getHeader(SecurityConstants.AUTHORIZATION_HEADER);
+                }
             }
-            if (StringUtils.isNotEmpty(token) && token.startsWith(TokenConstants.PREFIX)) {
-                token = token.substring(TokenConstants.PREFIX.length());
+            String prefix = tokenConfig.getPrefix();
+            if (StringUtils.isNotEmpty(token) && StringUtils.isNotEmpty(prefix) && token.startsWith(prefix)) {
+                token = token.substring(prefix.length()).trim();
             }
             if (StringUtils.isNotEmpty(token)) {
-                Claims claims = JwtUtils.parseToken(token);
-                if (claims != null) {
-                    String userKey = JwtUtils.getUserKey(claims);
-                    if (Boolean.TRUE.equals(redisService.hasKey(CacheConstants.LOGIN_TOKEN_KEY + userKey))) {
-                        userId = JwtUtils.getUserId(claims);
-                        username = JwtUtils.getUserName(claims);
+                if (useRedisToken(token)) {
+                    LoginUser loginUser = redisService.getCacheObject(tokenKey(token), LoginUser.class);
+                    if (loginUser != null) {
+                        Long uid = loginUser.getUserId();
+                        if (uid == null && loginUser.getUser() != null) {
+                            uid = loginUser.getUser().getUserId();
+                        }
+                        userId = uid == null ? null : uid.toString();
+                        username = loginUser.getUsername();
+                        if (StringUtils.isEmpty(username) && loginUser.getUser() != null) {
+                            username = loginUser.getUser().getUserName();
+                        }
+                    }
+                } else {
+                    Claims claims = JwtUtils.parseToken(token);
+                    if (claims != null) {
+                        String userKey = JwtUtils.getUserKey(claims);
+                        if (Boolean.TRUE.equals(redisService.hasKey(tokenKey(userKey)))) {
+                            userId = JwtUtils.getUserId(claims);
+                            username = JwtUtils.getUserName(claims);
+                        }
                     }
                 }
             }
@@ -69,6 +98,17 @@ public class AuthHandshakeInterceptor implements HandshakeInterceptor {
     public void afterHandshake(ServerHttpRequest request, ServerHttpResponse response,
                                WebSocketHandler wsHandler, Exception exception) {
         // no-op
+    }
+
+    private String tokenKey(String uuid) {
+        return winterConfig.joinKey(CacheConstants.LOGIN_TOKEN_KEY) + uuid;
+    }
+
+    private boolean useRedisToken(String token) {
+        if (Constants.TOKEN_CREATE_REDIS.equalsIgnoreCase(tokenConfig.getCreateType())) {
+            return true;
+        }
+        return StringUtils.isNotEmpty(token) && token.indexOf('.') < 0;
     }
 
     private String header(ServerHttpRequest request, String name) {

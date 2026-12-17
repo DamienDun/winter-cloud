@@ -76,6 +76,12 @@
             <artifactId>winter-cloud-common-redis</artifactId>
         </dependency>
 
+        <!-- LoginUser 等模型：redis 短 token 鉴权反序列化 -->
+        <dependency>
+            <groupId>com.winter.cloud</groupId>
+            <artifactId>winter-cloud-api-system</artifactId>
+        </dependency>
+
         <!-- Knife4j WebFlux 文档页（网关是 WebFlux，不能用 MVC 版 starter） -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
