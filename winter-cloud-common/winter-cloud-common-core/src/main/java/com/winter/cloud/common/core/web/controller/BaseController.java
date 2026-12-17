@@ -47,11 +47,19 @@ public class BaseController
     }
 
     /**
-     * 设置请求分页数据
+     * 设置请求分页数据（从 query/form 参数读取）
      */
     protected void startPage()
     {
         PageUtils.startPage();
+    }
+
+    /**
+     * 设置请求分页数据（JSON Body 显式传入页码）
+     */
+    protected void startPage(Integer pageNum, Integer pageSize)
+    {
+        PageUtils.startPage(pageNum, pageSize);
     }
 
     /**

@@ -1,15 +1,19 @@
 package com.winter.cloud.common.core.config;
 
 import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.winter.cloud.common.core.utils.StringUtils;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
+
+import java.nio.file.Paths;
 
 /**
- * 读取项目相关配置
+ * 读取项目相关配置（{@code winter.*}），由 {@link WinterCoreAutoConfiguration} 自动注册。
+ * <p>
+ * 禁止在字段默认值、枚举构造、类加载阶段读取本配置；路径请在业务方法中按需解析。
+ * </p>
  *
  * @author winter
  */
-@Component
 @ConfigurationProperties(prefix = WinterConfig.PREFIX)
 public class WinterConfig {
 
@@ -18,7 +22,7 @@ public class WinterConfig {
     /**
      * 项目名称
      */
-    private static String name;
+    private String name;
 
     /**
      * 版本
@@ -31,31 +35,31 @@ public class WinterConfig {
     private String copyrightYear;
 
     /**
-     * 上传路径
+     * 上传根路径（Nacos：{@code winter.profile}）
      */
-    private static String profile;
+    private String profile;
 
     /**
      * 获取地址开关
      */
-    private static boolean addressEnabled;
+    private boolean addressEnabled;
 
     /**
      * 验证码类型
      */
-    private static String captchaType;
+    private String captchaType;
 
     /**
      * AES key
      */
-    private static String aesKey = "JAD42F6697B038B75";
+    private String aesKey = "JAD42F6697B038B75";
 
-    public static String getName() {
+    public String getName() {
         return name;
     }
 
     public void setName(String name) {
-        WinterConfig.name = name;
+        this.name = name;
     }
 
     public String getVersion() {
@@ -74,67 +78,80 @@ public class WinterConfig {
         this.copyrightYear = copyrightYear;
     }
 
-    public static String getProfile() {
+    public String getProfile() {
         return profile;
     }
 
     public void setProfile(String profile) {
-        WinterConfig.profile = profile;
+        this.profile = profile;
     }
 
-    public static boolean isAddressEnabled() {
+    public boolean isAddressEnabled() {
         return addressEnabled;
     }
 
     public void setAddressEnabled(boolean addressEnabled) {
-        WinterConfig.addressEnabled = addressEnabled;
+        this.addressEnabled = addressEnabled;
     }
 
-    public static String getCaptchaType() {
+    public String getCaptchaType() {
         return captchaType;
     }
 
     public void setCaptchaType(String captchaType) {
-        WinterConfig.captchaType = captchaType;
+        this.captchaType = captchaType;
     }
 
-    /**
-     * 获取导入上传路径
-     */
-    public static String getImportPath() {
-        return getProfile() + "/import";
-    }
-
-    /**
-     * 获取头像上传路径
-     */
-    public static String getAvatarPath() {
-        return getProfile() + "/avatar";
-    }
-
-    /**
-     * 获取下载路径
-     */
-    public static String getDownloadPath() {
-        return getProfile() + "/download/";
-    }
-
-    /**
-     * 获取上传路径
-     */
-    public static String getUploadPath() {
-        return getProfile() + "/upload";
-    }
-
-    public static String getAesKey() {
+    public String getAesKey() {
         return aesKey;
     }
 
-    public static void setAesKey(String aesKey) {
-        WinterConfig.aesKey = aesKey;
+    public void setAesKey(String aesKey) {
+        this.aesKey = aesKey;
     }
 
-    public static String joinKey(String cacheKey) {
-        return getName() + Constants.COLON + cacheKey;
+    /**
+     * 在 profile 下解析子目录；未配置 profile 时落到系统临时目录，避免拼出 {@code null/xxx}
+     */
+    public String resolveUnderProfile(String child) {
+        if (StringUtils.isNotEmpty(profile)) {
+            return Paths.get(profile, child).toString();
+        }
+        return Paths.get(System.getProperty("java.io.tmpdir"), "winter", child).toString();
+    }
+
+    /**
+     * 导入上传路径
+     */
+    public String getImportPath() {
+        return resolveUnderProfile("import");
+    }
+
+    /**
+     * 头像上传路径
+     */
+    public String getAvatarPath() {
+        return resolveUnderProfile("avatar");
+    }
+
+    /**
+     * 下载路径
+     */
+    public String getDownloadPath() {
+        return resolveUnderProfile("download") + "/";
+    }
+
+    /**
+     * 上传路径
+     */
+    public String getUploadPath() {
+        return resolveUnderProfile("upload");
+    }
+
+    /**
+     * Redis 等缓存 key：{@code name:cacheKey}
+     */
+    public String joinKey(String cacheKey) {
+        return name + Constants.COLON + cacheKey;
     }
 }

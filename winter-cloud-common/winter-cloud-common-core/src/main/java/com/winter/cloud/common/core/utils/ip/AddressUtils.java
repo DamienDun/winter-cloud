@@ -6,6 +6,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.winter.cloud.common.core.config.WinterConfig;
 import com.winter.cloud.common.core.constant.Constants;
+import com.winter.cloud.common.core.utils.SpringUtils;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.core.utils.http.HttpUtils;
 
@@ -31,7 +32,13 @@ public class AddressUtils
         {
             return "内网IP";
         }
-        if (WinterConfig.isAddressEnabled())
+        boolean addressEnabled = false;
+        try {
+            addressEnabled = SpringUtils.getBean(WinterConfig.class).isAddressEnabled();
+        } catch (Exception ignored) {
+            // Spring 未就绪时不做外网归属查询
+        }
+        if (addressEnabled)
         {
             try
             {

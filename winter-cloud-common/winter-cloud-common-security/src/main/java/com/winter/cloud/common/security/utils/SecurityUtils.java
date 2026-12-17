@@ -83,14 +83,20 @@ public class SecurityUtils {
     }
 
     /**
-     * 裁剪token前缀
+     * 裁剪token前缀。
+     * 兼容 PREFIX 为 {@code "Bearer "} 或历史 jar 中的 {@code "Bearer"}，并 trim，
+     * 避免 Redis key 变成 {@code login_tokens: uuid}（多一个空格）导致查不到用户。
      */
     public static String replaceTokenPrefix(String token) {
-        // 如果前端设置了令牌前缀，则裁剪掉前缀
-        if (StringUtils.isNotEmpty(token) && token.startsWith(TokenConstants.PREFIX)) {
-            token = token.replaceFirst(TokenConstants.PREFIX, "");
+        if (StringUtils.isEmpty(token)) {
+            return token;
         }
-        return token;
+        if (token.startsWith(TokenConstants.PREFIX)) {
+            token = token.substring(TokenConstants.PREFIX.length());
+        } else if (StringUtils.startsWithIgnoreCase(token, "Bearer")) {
+            token = token.substring(6);
+        }
+        return token.trim();
     }
 
     /**

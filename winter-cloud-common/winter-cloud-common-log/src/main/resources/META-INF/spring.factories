@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.winter.cloud.common.log.service.AsyncLogService,\
+com.winter.cloud.common.log.aspect.LogAspect

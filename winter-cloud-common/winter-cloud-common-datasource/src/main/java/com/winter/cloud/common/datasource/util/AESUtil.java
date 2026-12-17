@@ -1,6 +1,7 @@
 package com.winter.cloud.common.datasource.util;
 
 import com.winter.cloud.common.core.config.WinterConfig;
+import com.winter.cloud.common.core.utils.SpringUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.crypto.Cipher;
@@ -70,7 +71,7 @@ public class AESUtil {
      */
     private static KeyGenerator getKeyGenerator() {
 
-        String key = WinterConfig.getAesKey();
+        String key = SpringUtils.getBean(WinterConfig.class).getAesKey();
 
         KeyGenerator keygen = null;
         try {

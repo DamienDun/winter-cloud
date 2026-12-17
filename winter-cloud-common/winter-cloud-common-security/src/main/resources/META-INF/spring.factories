@@ -1,0 +1,11 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.winter.cloud.common.security.config.ApplicationConfig,\
+com.winter.cloud.common.security.config.WebMvcConfig,\
+com.winter.cloud.common.security.service.TokenService,\
+com.winter.cloud.common.security.feign.FeignAutoConfiguration,\
+com.winter.cloud.common.security.aspect.PreAuthorizeAspect,\
+com.winter.cloud.common.security.aspect.WinterPreAuthorizeAspect,\
+com.winter.cloud.common.security.aspect.InnerAuthAspect,\
+com.winter.cloud.common.security.aspect.TrimmedAspect,\
+com.winter.cloud.common.security.handler.GlobalExceptionHandler,\
+com.winter.cloud.common.security.utils.DictExcelHandler

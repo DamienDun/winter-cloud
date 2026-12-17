@@ -4,13 +4,13 @@ import { saveAs } from 'file-saver'
 import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { blobValidate } from "@/utils/ruoyi"
+import { toGatewayApiUrl } from '@/utils/gatewayPath'
 
-const baseURL = process.env.VUE_APP_BASE_API
 let downloadLoadingInstance
 
 export default {
   zip(url, name) {
-    var url = baseURL + url
+    var url = toGatewayApiUrl(url)
     downloadLoadingInstance = Loading.service({ text: "正在下载数据，请稍候", spinner: "el-icon-loading", background: "rgba(0, 0, 0, 0.7)", })
     axios({
       method: 'get',

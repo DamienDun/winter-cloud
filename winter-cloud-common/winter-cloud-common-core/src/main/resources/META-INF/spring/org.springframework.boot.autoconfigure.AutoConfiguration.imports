@@ -1,4 +1,4 @@
 com.winter.cloud.common.core.utils.SpringUtils
-com.winter.cloud.common.core.config.TokenConfig
+com.winter.cloud.common.core.config.WinterCoreAutoConfiguration
 com.winter.cloud.common.core.config.ExcelImportAutoConfiguration
 com.winter.cloud.common.core.config.OkHttpConfig

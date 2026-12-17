@@ -6,8 +6,8 @@ import com.winter.cloud.common.core.utils.AutoMapUtils;
 import com.winter.cloud.common.core.web.controller.BaseController;
 import com.winter.cloud.common.core.web.domain.AjaxResult;
 import com.winter.cloud.common.core.web.page.TableDataInfo;
-import com.winter.cloud.common.filestorage.domain.FsBigFileUploadTask;
 import com.winter.cloud.common.filestorage.dto.BigFileUploadInput;
+import com.winter.cloud.file.domain.dto.FsBigFileUploadTaskPageQuery;
 import com.winter.cloud.common.filestorage.dto.UploadApplyInput;
 import com.winter.cloud.common.filestorage.dto.UploadApplyOutput;
 import com.winter.cloud.common.filestorage.dto.UploadInput;
@@ -33,7 +33,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import java.util.Arrays;
-import java.util.List;
 
 /**
  * 大文件分片上传接口。
@@ -53,14 +52,16 @@ public class BigFileController extends BaseController {
     private FsBigFileUploadTaskService fsBigFileUploadTaskService;
 
     /**
-     * 大文件任务分页列表
+     * 大文件任务分页列表（JSON Body：筛选条件 + pageNum/pageSize）
      */
     @Operation(summary = "大文件任务分页查询")
-    @GetMapping("/list")
-    public TableDataInfo list(FsBigFileUploadTask query) {
-        startPage();
-        List<FsBigFileUploadTask> list = fsBigFileUploadTaskService.selectTaskList(query);
-        return getDataTable(list);
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody(required = false) FsBigFileUploadTaskPageQuery query) {
+        if (query == null) {
+            query = new FsBigFileUploadTaskPageQuery();
+        }
+        startPage(query.getPageNum(), query.getPageSize());
+        return getDataTable(fsBigFileUploadTaskService.selectTaskList(query));
     }
 
     /**

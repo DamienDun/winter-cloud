@@ -7,17 +7,15 @@ import com.winter.cloud.common.core.utils.ip.IpUtils;
 import com.winter.cloud.common.security.utils.SecurityUtils;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
-import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 /**
- * feign 请求拦截器
+ * feign 请求拦截器（由 {@link FeignAutoConfiguration} 注册，勿再加 @Component，避免重复 Bean）
  *
  * @author ruoyi
  */
-@Component
 public class FeignRequestInterceptor implements RequestInterceptor {
     @Override
     public void apply(RequestTemplate requestTemplate) {

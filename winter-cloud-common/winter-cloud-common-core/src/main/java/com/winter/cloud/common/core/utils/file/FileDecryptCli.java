@@ -30,12 +30,14 @@ public class FileDecryptCli {
     private static final MediaType OCTET_STREAM = MediaType.parse("application/octet-stream");
 
     private static final OkHttpClient HTTP_CLIENT = new OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(120, TimeUnit.SECONDS)
-            .writeTimeout(120, TimeUnit.SECONDS)
-            .build();
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(120, TimeUnit.SECONDS)
+        .writeTimeout(120, TimeUnit.SECONDS)
+        .build();
 
-    /** winter.fileDecryptUrl */
+    /**
+     * winter.fileDecryptUrl
+     */
     private String fileDecryptUrl;
 
     public String getFileDecryptUrl() {
@@ -59,12 +61,12 @@ public class FileDecryptCli {
             byte[] fileBytes = file.getBytes();
             RequestBody body = RequestBody.create(OCTET_STREAM, fileBytes);
             Request request = new Request.Builder()
-                    .url(fileDecryptUrl)
-                    .header("method~name", "fileDecryptionRest")
-                    .header("data~fileOffset", "0")
-                    .header("data~counSize", String.valueOf(file.getSize()))
-                    .post(body)
-                    .build();
+                .url(fileDecryptUrl)
+                .header("method~name", "fileDecryptionRest")
+                .header("data~fileOffset", "0")
+                .header("data~counSize", String.valueOf(file.getSize()))
+                .post(body)
+                .build();
             return doDecrypt(request, file);
         } catch (ServiceException e) {
             throw e;

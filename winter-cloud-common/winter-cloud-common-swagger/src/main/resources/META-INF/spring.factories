@@ -1,2 +1,4 @@
 org.springframework.boot.env.EnvironmentPostProcessor=\
 com.winter.cloud.common.swagger.config.WinterSwaggerEnvironmentPostProcessor
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.winter.cloud.common.swagger.config.WinterSwaggerAutoConfiguration

@@ -1,6 +1,5 @@
 package com.winter.cloud.common.export.config;
 
-import com.winter.cloud.common.core.config.WinterConfig;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -40,9 +39,10 @@ public class ExportProperties {
     private long taskTtlSeconds = 24L * 3600;
 
     /**
-     * 本地 staging 目录（仅生成过程使用，上传后即删）
+     * 本地 staging 目录（仅生成过程使用，上传后即删）。
+     * 未配置时由 {@link com.winter.cloud.common.export.service.ExportFileService} 按 WinterConfig.profile 解析。
      */
-    private String fileDir = WinterConfig.getProfile() + "/winter-export";
+    private String fileDir;
 
     /**
      * 是否将异步导出结果上传到文件服务（对象存储）。

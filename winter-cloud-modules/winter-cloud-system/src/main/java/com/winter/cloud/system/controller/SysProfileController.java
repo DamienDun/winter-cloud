@@ -68,7 +68,7 @@ public class SysProfileController extends BaseController
     public AjaxResult updateProfile(@RequestBody SysUser user)
     {
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        SysUser currentUser = loginUser.getSysUser();
+        SysUser currentUser = loginUser.getUser();
         currentUser.setNickName(user.getNickName());
         currentUser.setEmail(user.getEmail());
         currentUser.setPhonenumber(user.getPhonenumber());
@@ -101,8 +101,8 @@ public class SysProfileController extends BaseController
         String oldPassword = params.get("oldPassword");
         String newPassword = params.get("newPassword");
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        Long userId = loginUser.getUserid();
-        String password = loginUser.getSysUser().getPassword();
+        Long userId = loginUser.getUserId();
+        String password = loginUser.getUser().getPassword();
         if (!SecurityUtils.matchesPassword(oldPassword, password))
         {
             return error("修改密码失败，旧密码错误");
@@ -115,8 +115,8 @@ public class SysProfileController extends BaseController
         if (userService.resetUserPwd(userId, newPassword) > 0)
         {
             // 更新缓存用户密码&密码最后更新时间
-            loginUser.getSysUser().setPwdUpdateDate(DateUtils.getNowDate());
-            loginUser.getSysUser().setPassword(newPassword);
+            loginUser.getUser().setPwdUpdateDate(DateUtils.getNowDate());
+            loginUser.getUser().setPassword(newPassword);
             tokenService.setLoginUser(loginUser);
             return success();
         }
@@ -145,9 +145,9 @@ public class SysProfileController extends BaseController
                 return error("文件服务异常，请联系管理员");
             }
             String url = fileResult.getData().getUrl();
-            if (userService.updateUserAvatar(loginUser.getUserid(), url))
+            if (userService.updateUserAvatar(loginUser.getUserId(), url))
             {
-                String oldAvatarUrl = loginUser.getSysUser().getAvatar();
+                String oldAvatarUrl = loginUser.getUser().getAvatar();
                 if (StringUtils.isNotEmpty(oldAvatarUrl))
                 {
                     remoteFileService.delete(oldAvatarUrl);
@@ -155,7 +155,7 @@ public class SysProfileController extends BaseController
                 AjaxResult ajax = AjaxResult.success();
                 ajax.put("imgUrl", url);
                 // 更新缓存用户头像
-                loginUser.getSysUser().setAvatar(url);
+                loginUser.getUser().setAvatar(url);
                 tokenService.setLoginUser(loginUser);
                 return ajax;
             }

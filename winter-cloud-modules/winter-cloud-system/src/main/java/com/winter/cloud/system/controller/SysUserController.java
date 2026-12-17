@@ -124,7 +124,9 @@ public class SysUserController extends BaseController {
         // 权限集合
         Set<String> permissions = permissionService.getMenuPermission(sysUser);
         LoginUser sysUserVo = new LoginUser();
-        sysUserVo.setSysUser(sysUser);
+        sysUserVo.setUser(sysUser);
+        sysUserVo.setUserId(sysUser.getUserId());
+        sysUserVo.setUsername(sysUser.getUserName());
         sysUserVo.setRoles(roles);
         sysUserVo.setPermissions(permissions);
         return R.ok(sysUserVo);
@@ -215,7 +217,7 @@ public class SysUserController extends BaseController {
     @Operation(summary = "获取用户信息")
     public AjaxResult getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        SysUser user = loginUser.getSysUser();
+        SysUser user = loginUser.getUser();
         // 角色集合
         Set<String> roles = permissionService.getRolePermission(user);
         // 权限集合

@@ -7,8 +7,8 @@ const BIZ_TYPE = 'resourceFile'
 export function listResourceFile(query) {
   return request({
     url: '/file/list',
-    method: 'get',
-    params: query
+    method: 'post',
+    data: query
   })
 }
 

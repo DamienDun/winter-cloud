@@ -1,5 +1,6 @@
 package com.winter.cloud.common.export.service;
 
+import com.winter.cloud.common.core.config.WinterConfig;
 import com.winter.cloud.common.core.exception.ServiceException;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.export.config.ExportProperties;
@@ -25,10 +26,23 @@ public class ExportFileService {
 
     private final ExportProperties properties;
     private final ExportObjectStore objectStore;
+    private final WinterConfig winterConfig;
 
-    public ExportFileService(ExportProperties properties, ExportObjectStore objectStore) {
+    public ExportFileService(ExportProperties properties, ExportObjectStore objectStore, WinterConfig winterConfig) {
         this.properties = properties;
         this.objectStore = objectStore;
+        this.winterConfig = winterConfig;
+    }
+
+    /**
+     * 解析 staging 目录：优先 winter.export.file-dir，否则 winter.profile/winter-export
+     */
+    public String resolveFileDir() {
+        String configured = properties.getFileDir();
+        if (StringUtils.isNotEmpty(configured) && !configured.startsWith("null/") && !"null".equals(configured)) {
+            return configured;
+        }
+        return winterConfig.resolveUnderProfile("winter-export");
     }
 
     /**
@@ -37,13 +51,14 @@ public class ExportFileService {
      */
     public Path resolveTaskFile(String taskId) {
         ensureDir();
-        return Paths.get(properties.getFileDir(), taskId + ".export");
+        return Paths.get(resolveFileDir(), taskId + ".export");
     }
 
     public void ensureDir() {
-        File dir = new File(properties.getFileDir());
+        String dirPath = resolveFileDir();
+        File dir = new File(dirPath);
         if (!dir.exists() && !dir.mkdirs()) {
-            throw new ServiceException("无法创建导出目录: " + properties.getFileDir());
+            throw new ServiceException("无法创建导出目录: " + dirPath);
         }
     }
 
@@ -103,7 +118,7 @@ public class ExportFileService {
      * 清理本地 staging 残留（上传中断等）；远程对象依赖下载后删除 + 桶生命周期。
      */
     public int cleanupExpiredFiles(long retainSeconds) {
-        Path dir = Paths.get(properties.getFileDir());
+        Path dir = Paths.get(resolveFileDir());
         if (!Files.isDirectory(dir)) {
             return 0;
         }

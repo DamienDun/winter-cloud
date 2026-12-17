@@ -4,8 +4,7 @@ import { getToken } from '@/utils/auth'
 import { blobValidate } from '@/utils/ruoyi'
 import { Message } from 'element-ui'
 import errorCode from '@/utils/errorCode'
-
-const baseURL = process.env.VUE_APP_BASE_API
+import { toGatewayApiUrl } from '@/utils/gatewayPath'
 
 /**
  * 下载异步导出完成后的 Excel（blob）
@@ -15,7 +14,7 @@ const baseURL = process.env.VUE_APP_BASE_API
 export function downloadAsyncExportFile(urlPath, fileName) {
   return axios({
     method: 'get',
-    url: baseURL + urlPath,
+    url: toGatewayApiUrl(urlPath),
     responseType: 'blob',
     headers: { Authorization: 'Bearer ' + getToken() }
   }).then(async (res) => {

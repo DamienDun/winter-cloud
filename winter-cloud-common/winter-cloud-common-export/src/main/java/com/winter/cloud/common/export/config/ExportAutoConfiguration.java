@@ -1,5 +1,6 @@
 package com.winter.cloud.common.export.config;
 
+import com.winter.cloud.common.core.config.WinterConfig;
 import com.winter.cloud.common.export.handler.ExportHandler;
 import com.winter.cloud.common.export.service.ExportFacade;
 import com.winter.cloud.common.export.service.ExportFileCleanupScheduler;
@@ -47,8 +48,10 @@ public class ExportAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ExportFileService exportFileService(ExportProperties properties, ExportObjectStore exportObjectStore) {
-        ExportFileService service = new ExportFileService(properties, exportObjectStore);
+    public ExportFileService exportFileService(ExportProperties properties,
+                                               ExportObjectStore exportObjectStore,
+                                               WinterConfig winterConfig) {
+        ExportFileService service = new ExportFileService(properties, exportObjectStore, winterConfig);
         service.ensureDir();
         return service;
     }

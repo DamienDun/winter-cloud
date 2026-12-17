@@ -41,9 +41,9 @@ public class XssFilter implements GlobalFilter, Ordered
      * EscapeUtil.clean 会剥标签，导致编辑页测连/保存变成 Unexpected EOF。
      */
     private static final List<String> BUILTIN_EXCLUDE_URLS = Arrays.asList(
-            "/system/notice",
-            "/datasource/api",
-            "/datasource/api/**"
+            "/winter-system/notice",
+            "/winter-datasource/api",
+            "/winter-datasource/api/**"
     );
 
     // 跨站脚本的 xss 配置，nacos自行添加

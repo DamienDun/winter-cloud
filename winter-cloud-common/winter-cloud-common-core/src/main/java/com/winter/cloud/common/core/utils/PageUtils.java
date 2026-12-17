@@ -13,16 +13,28 @@ import com.winter.cloud.common.core.web.page.TableSupport;
 public class PageUtils extends PageHelper
 {
     /**
-     * 设置请求分页数据
+     * 设置请求分页数据（从 query/form 参数读取 pageNum/pageSize）
      */
     public static void startPage()
     {
         PageDomain pageDomain = TableSupport.buildPageRequest();
-        Integer pageNum = pageDomain.getPageNum();
-        Integer pageSize = pageDomain.getPageSize();
-        String orderBy = SqlUtil.escapeOrderBySql(pageDomain.getOrderBy());
-        Boolean reasonable = pageDomain.getReasonable();
-        PageHelper.startPage(pageNum, pageSize, orderBy).setReasonable(reasonable);
+        startPage(pageDomain.getPageNum(), pageDomain.getPageSize(), pageDomain.getOrderBy(), pageDomain.getReasonable());
+    }
+
+    /**
+     * 设置请求分页数据（JSON Body 等场景显式传入页码）
+     */
+    public static void startPage(Integer pageNum, Integer pageSize)
+    {
+        startPage(pageNum, pageSize, null, null);
+    }
+
+    private static void startPage(Integer pageNum, Integer pageSize, String orderByColumn, Boolean reasonable)
+    {
+        int num = pageNum == null || pageNum <= 0 ? 1 : pageNum;
+        int size = pageSize == null || pageSize <= 0 ? 10 : pageSize;
+        String orderBy = SqlUtil.escapeOrderBySql(orderByColumn);
+        PageHelper.startPage(num, size, orderBy).setReasonable(reasonable);
     }
 
     /**

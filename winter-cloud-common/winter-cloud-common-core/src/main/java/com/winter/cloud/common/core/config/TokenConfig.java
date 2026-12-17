@@ -5,18 +5,15 @@ import com.winter.cloud.common.core.constant.SecurityConstants;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
 
 /**
- * <p>
- * </p>
+ * Token 配置（{@code token.*}），由 {@link WinterCoreAutoConfiguration} 自动注册。
  *
  * @author Damien
  * @description
  * @create 2022/11/2 20:06
  */
-@Configuration
-@ConfigurationProperties(prefix = com.winter.cloud.common.core.config.TokenConfig.PREFIX)
+@ConfigurationProperties(prefix = TokenConfig.PREFIX)
 @Getter
 @Setter
 public class TokenConfig {

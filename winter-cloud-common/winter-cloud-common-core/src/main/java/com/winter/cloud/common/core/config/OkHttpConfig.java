@@ -23,13 +23,14 @@ import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
  * OkHttp 配置（prefix: okhttp）
+ * <p>TrustManager / CookieJar 使用具名静态类，避免 {@code @Configuration} CGLIB 增强后匿名内部类 ClassNotFound。</p>
  *
  * @author Damien
  */
@@ -62,20 +63,7 @@ public class OkHttpConfig {
     @Bean
     @ConditionalOnMissingBean
     public X509TrustManager x509TrustManager() {
-        return new X509TrustManager() {
-            @Override
-            public void checkClientTrusted(X509Certificate[] x509Certificates, String s) {
-            }
-
-            @Override
-            public void checkServerTrusted(X509Certificate[] x509Certificates, String s) {
-            }
-
-            @Override
-            public X509Certificate[] getAcceptedIssuers() {
-                return new X509Certificate[0];
-            }
-        };
+        return TrustAllX509TrustManager.INSTANCE;
     }
 
     @Bean
@@ -109,18 +97,7 @@ public class OkHttpConfig {
                 .readTimeout(readTimeout, TimeUnit.SECONDS)
                 .writeTimeout(writeTimeout, TimeUnit.SECONDS)
                 .hostnameVerifier((hostname, session) -> true)
-                .cookieJar(new CookieJar() {
-                    @Override
-                    public void saveFromResponse(HttpUrl url, List<Cookie> cookies) {
-                        COOKIE_STORE.put(url.host(), cookies);
-                    }
-
-                    @Override
-                    public List<Cookie> loadForRequest(HttpUrl url) {
-                        List<Cookie> cookies = COOKIE_STORE.get(url.host());
-                        return cookies != null ? cookies : new ArrayList<>();
-                    }
-                })
+                .cookieJar(HostCookieJar.INSTANCE)
                 .build();
     }
 
@@ -131,5 +108,38 @@ public class OkHttpConfig {
     @ConditionalOnMissingBean
     public OkHttpCli okHttpCli(OkHttpClient okHttpClient) {
         return new OkHttpCli(okHttpClient);
+    }
+
+    /** 信任全部证书（内网自签场景）；具名类避免 CGLIB 代理丢匿名内部类 */
+    private static final class TrustAllX509TrustManager implements X509TrustManager {
+        private static final TrustAllX509TrustManager INSTANCE = new TrustAllX509TrustManager();
+
+        @Override
+        public void checkClientTrusted(X509Certificate[] x509Certificates, String s) {
+        }
+
+        @Override
+        public void checkServerTrusted(X509Certificate[] x509Certificates, String s) {
+        }
+
+        @Override
+        public X509Certificate[] getAcceptedIssuers() {
+            return new X509Certificate[0];
+        }
+    }
+
+    private static final class HostCookieJar implements CookieJar {
+        private static final HostCookieJar INSTANCE = new HostCookieJar();
+
+        @Override
+        public void saveFromResponse(HttpUrl url, List<Cookie> cookies) {
+            COOKIE_STORE.put(url.host(), cookies);
+        }
+
+        @Override
+        public List<Cookie> loadForRequest(HttpUrl url) {
+            List<Cookie> cookies = COOKIE_STORE.get(url.host());
+            return cookies != null ? cookies : Collections.emptyList();
+        }
     }
 }

@@ -19,8 +19,8 @@ function multipartConfig(extra = {}) {
 export function listBigFileTask(query) {
   return request({
     url: '/file/bigFile/list',
-    method: 'get',
-    params: query
+    method: 'post',
+    data: query
   })
 }
 

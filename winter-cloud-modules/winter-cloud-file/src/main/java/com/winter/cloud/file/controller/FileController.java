@@ -10,6 +10,7 @@ import com.winter.cloud.common.core.web.page.TableDataInfo;
 import com.winter.cloud.file.domain.dto.FileDownloadZipInput;
 import com.winter.cloud.file.domain.dto.FileDownloadZipSpecifyNameInput;
 import com.winter.cloud.file.domain.dto.FileUploadInput;
+import com.winter.cloud.file.domain.dto.ResourceFilePageQuery;
 import com.winter.cloud.file.domain.entity.ResourceFile;
 import com.winter.cloud.file.service.IFileService;
 import com.winter.cloud.file.service.IResourceFileService;
@@ -48,12 +49,15 @@ public class FileController extends BaseController {
     private IResourceFileService resourceFileService;
 
     /**
-     * 资源文件分页列表
+     * 资源文件分页列表（JSON Body：筛选条件 + pageNum/pageSize）
      */
     @Operation(summary = "资源文件分页查询")
-    @GetMapping("/list")
-    public TableDataInfo list(ResourceFile query) {
-        startPage();
+    @PostMapping("/list")
+    public TableDataInfo list(@RequestBody(required = false) ResourceFilePageQuery query) {
+        if (query == null) {
+            query = new ResourceFilePageQuery();
+        }
+        startPage(query.getPageNum(), query.getPageSize());
         List<ResourceFile> list = resourceFileService.selectResourceFileList(query);
         return getDataTable(list);
     }

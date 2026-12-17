@@ -1,15 +1,12 @@
 package com.winter.cloud.file;
 
-import com.winter.cloud.common.core.config.WinterConfig;
 import com.winter.cloud.common.filestorage.annotation.EnableWinterStorage;
 import com.winter.cloud.common.security.annotation.EnableWinterFeignClients;
-import com.winter.cloud.common.security.feign.FeignAutoConfiguration;
 import com.winter.cloud.common.swagger.annotation.ApiGroup;
 import com.winter.cloud.common.swagger.annotation.EnableWinterSwagger;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Import;
 
 /**
  * 文件服务
@@ -24,11 +21,9 @@ import org.springframework.context.annotation.Import;
                 @ApiGroup(groupName = "文件服务模块", packages = {"com.winter.cloud.file.controller"}),
         })
 @EnableWinterStorage
-// common-log 写操作日志依赖 RemoteLogService Feign；公共导出鉴权也走 security 体系
+// Feign 拦截器 / WinterConfig 等由 common-security、common-core 自动装配
 @EnableWinterFeignClients
-@Import({WinterConfig.class, FeignAutoConfiguration.class})
-// 仅扫描本模块；file-storage 的 Mapper 由 WinterStorageMybatisConfiguration 单独扫描，
-// 避免把 support.mapper.StorageBaseMapper 这类泛型基座误注册成 Bean
+// 仅扫描本模块；file-storage 的 Mapper 由 WinterStorageMybatisConfiguration 单独扫描
 @MapperScan("com.winter.cloud.file.mapper")
 @SpringBootApplication
 public class WinterFileApplication {

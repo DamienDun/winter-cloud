@@ -109,6 +109,29 @@ public class RedisService
     }
 
     /**
+     * 按目标类型读取缓存。
+     * <p>
+     * Value 序列化为 {@code Object.class} + autoType 时，若运行时缺类会落成
+     * {@link com.alibaba.fastjson2.JSONObject}，直接强转会失败；此处再转一次目标类型。
+     * </p>
+     */
+    @SuppressWarnings("unchecked")
+    public <T> T getCacheObject(final String key, final Class<T> type)
+    {
+        Object value = getCacheObject(key);
+        if (value == null)
+        {
+            return null;
+        }
+        if (type.isInstance(value))
+        {
+            return type.cast(value);
+        }
+        return com.alibaba.fastjson2.JSON.parseObject(
+                com.alibaba.fastjson2.JSON.toJSONString(value), type);
+    }
+
+    /**
      * 删除单个对象
      *
      * @param key

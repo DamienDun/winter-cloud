@@ -1,22 +1,22 @@
 package com.winter.cloud.common.datascope.aspect;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import com.winter.cloud.common.datascope.annotation.DataScope;
-import org.aspectj.lang.JoinPoint;
-import org.aspectj.lang.annotation.Aspect;
-import org.aspectj.lang.annotation.Before;
-import org.springframework.stereotype.Component;
 import com.winter.cloud.common.core.constant.UserConstants;
 import com.winter.cloud.common.core.context.SecurityContextHolder;
 import com.winter.cloud.common.core.text.Convert;
 import com.winter.cloud.common.core.utils.StringUtils;
 import com.winter.cloud.common.core.web.domain.BaseEntity;
+import com.winter.cloud.common.datascope.annotation.DataScope;
 import com.winter.cloud.common.security.utils.SecurityUtils;
 import com.winter.cloud.system.api.domain.SysRole;
 import com.winter.cloud.system.api.domain.SysUser;
 import com.winter.cloud.system.api.model.LoginUser;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 数据过滤处理
@@ -70,7 +70,7 @@ public class DataScopeAspect
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (StringUtils.isNotNull(loginUser))
         {
-            SysUser currentUser = loginUser.getSysUser();
+            SysUser currentUser = loginUser.getUser();
             // 如果是超级管理员，则不过滤数据
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
             {

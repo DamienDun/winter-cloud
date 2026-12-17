@@ -203,6 +203,7 @@
 <script>
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user"
 import { getToken } from "@/utils/auth"
+import { toGatewayApiUrl } from "@/utils/gatewayPath"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 import { Splitpanes, Pane } from "splitpanes"
@@ -265,7 +266,7 @@ export default {
         // 设置上传的请求头部
         headers: { Authorization: "Bearer " + getToken() },
         // 上传的地址
-        url: process.env.VUE_APP_BASE_API + "/system/user/importData"
+        url: toGatewayApiUrl("/system/user/importData")
       },
       // 查询参数
       queryParams: {

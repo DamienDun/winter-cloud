@@ -1,8 +1,11 @@
 package com.winter.cloud.gateway.filter;
 
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicReference;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.winter.cloud.common.core.utils.ServletUtils;
+import com.winter.cloud.common.core.utils.StringUtils;
+import com.winter.cloud.gateway.config.properties.CaptchaProperties;
+import com.winter.cloud.gateway.service.ValidateCodeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
@@ -10,13 +13,11 @@ import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
-import com.winter.cloud.common.core.utils.ServletUtils;
-import com.winter.cloud.common.core.utils.StringUtils;
-import com.winter.cloud.gateway.config.properties.CaptchaProperties;
-import com.winter.cloud.gateway.service.ValidateCodeService;
 import reactor.core.publisher.Flux;
+
+import java.nio.CharBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 验证码过滤器
@@ -26,7 +27,8 @@ import reactor.core.publisher.Flux;
 @Component
 public class ValidateCodeFilter extends AbstractGatewayFilterFactory<Object>
 {
-    private final static String[] VALIDATE_URL = new String[] { "/auth/login", "/auth/register" };
+    // 与网关 Path=/winter-auth/** 对齐（本过滤器在 StripPrefix 之前执行）
+    private final static String[] VALIDATE_URL = new String[] { "/winter-auth/login", "/winter-auth/register" };
 
     @Autowired
     private ValidateCodeService validateCodeService;

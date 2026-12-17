@@ -43,6 +43,7 @@
 
 <script>
 import { getToken } from "@/utils/auth"
+import { toGatewayApiUrl } from "@/utils/gatewayPath"
 import Sortable from 'sortablejs'
 
 export default {
@@ -102,7 +103,7 @@ export default {
     return {
       number: 0,
       uploadList: [],
-      uploadFileUrl: process.env.VUE_APP_BASE_API + this.action, // 上传文件服务器地址
+      uploadFileUrl: toGatewayApiUrl(this.action), // 上传文件服务器地址
       headers: {
         Authorization: "Bearer " + getToken(),
       },

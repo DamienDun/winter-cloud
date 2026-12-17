@@ -24,6 +24,7 @@ import "quill/dist/quill.core.css"
 import "quill/dist/quill.snow.css"
 import "quill/dist/quill.bubble.css"
 import { getToken } from "@/utils/auth"
+import { toGatewayApiUrl } from "@/utils/gatewayPath"
 
 export default {
   name: "Editor",
@@ -61,7 +62,7 @@ export default {
   },
   data() {
     return {
-      uploadUrl: process.env.VUE_APP_BASE_API + "/file/upload", // 上传的图片服务器地址
+      uploadUrl: toGatewayApiUrl("/file/upload"), // 上传的图片服务器地址
       headers: {
         Authorization: "Bearer " + getToken()
       },

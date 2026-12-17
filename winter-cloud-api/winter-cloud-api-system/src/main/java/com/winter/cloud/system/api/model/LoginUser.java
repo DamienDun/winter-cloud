@@ -1,62 +1,55 @@
 package com.winter.cloud.system.api.model;
 
-import java.io.Serializable;
-import java.util.Set;
 import com.winter.cloud.system.api.domain.SysUser;
 
+import java.io.Serializable;
+import java.util.Set;
+
 /**
- * 用户信息
- *
- * @author ruoyi
+ * 登录用户缓存模型。
  */
 public class LoginUser implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 用户唯一标识
-     */
+    /** 用户唯一标识 */
     private String token;
 
-    /**
-     * 用户名id
-     */
-    private Long userid;
+    /** 用户 id */
+    private Long userId;
 
-    /**
-     * 用户名
-     */
+    /** 部门 id */
+    private Long deptId;
+
+    /** 用户名 */
     private String username;
 
-    /**
-     * 登录时间
-     */
+    /** 登录时间 */
     private Long loginTime;
 
-    /**
-     * 过期时间
-     */
+    /** 过期时间 */
     private Long expireTime;
 
-    /**
-     * 登录IP地址
-     */
+    /** 登录 IP */
     private String ipaddr;
 
-    /**
-     * 权限列表
-     */
+    /** 登录地点 */
+    private String loginLocation;
+
+    /** 浏览器 */
+    private String browser;
+
+    /** 操作系统 */
+    private String os;
+
+    /** 权限列表 */
     private Set<String> permissions;
 
-    /**
-     * 角色列表
-     */
+    /** 角色列表 */
     private Set<String> roles;
 
-    /**
-     * 用户信息
-     */
-    private SysUser sysUser;
+    /** 用户信息 */
+    private SysUser user;
 
     public String getToken()
     {
@@ -68,14 +61,24 @@ public class LoginUser implements Serializable
         this.token = token;
     }
 
-    public Long getUserid()
+    public Long getUserId()
     {
-        return userid;
+        return userId;
     }
 
-    public void setUserid(Long userid)
+    public void setUserId(Long userId)
     {
-        this.userid = userid;
+        this.userId = userId;
+    }
+
+    public Long getDeptId()
+    {
+        return deptId;
+    }
+
+    public void setDeptId(Long deptId)
+    {
+        this.deptId = deptId;
     }
 
     public String getUsername()
@@ -118,6 +121,36 @@ public class LoginUser implements Serializable
         this.ipaddr = ipaddr;
     }
 
+    public String getLoginLocation()
+    {
+        return loginLocation;
+    }
+
+    public void setLoginLocation(String loginLocation)
+    {
+        this.loginLocation = loginLocation;
+    }
+
+    public String getBrowser()
+    {
+        return browser;
+    }
+
+    public void setBrowser(String browser)
+    {
+        this.browser = browser;
+    }
+
+    public String getOs()
+    {
+        return os;
+    }
+
+    public void setOs(String os)
+    {
+        this.os = os;
+    }
+
     public Set<String> getPermissions()
     {
         return permissions;
@@ -138,13 +171,13 @@ public class LoginUser implements Serializable
         this.roles = roles;
     }
 
-    public SysUser getSysUser()
+    public SysUser getUser()
     {
-        return sysUser;
+        return user;
     }
 
-    public void setSysUser(SysUser sysUser)
+    public void setUser(SysUser user)
     {
-        this.sysUser = sysUser;
+        this.user = user;
     }
 }

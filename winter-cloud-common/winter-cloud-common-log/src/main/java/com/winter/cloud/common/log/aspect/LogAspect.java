@@ -189,7 +189,7 @@ public class LogAspect
         {
             operLog.setOperName(loginUser.getUsername());
         }
-        SysUser currentUser = loginUser.getSysUser();
+        SysUser currentUser = loginUser.getUser();
         if (currentUser != null)
         {
             SysDept dept = currentUser.getDept();
