@@ -43,6 +43,7 @@
         <lombok.version>1.18.22</lombok.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+        <hutool.version>5.7.11</hutool.version>
         <knife4j.version>4.3.0</knife4j.version>
         <mybatisplus.version>3.5.1</mybatisplus.version>
         <mybatisplusjoin.version>1.2.4</mybatisplusjoin.version>
@@ -75,6 +76,7 @@
         <redisson.version>3.16.3</redisson.version>
         <proguard.version>6.2.2</proguard.version>
         <xxl.job.core.version>2.3.0</xxl.job.core.version>
+        <useragentutils.version>1.21</useragentutils.version>
     </properties>
 
     <dependencyManagement>
@@ -227,6 +229,24 @@
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok-mapstruct-binding</artifactId>
                 <version>${lombok-mapstruct-binding.version}</version>
+            </dependency>
+            <!-- Hutool：可用 hutool-bom，或直接引 hutool-core / hutool-all -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-bom</artifactId>
+                <version>${hutool.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-core</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.modelmapper</groupId>
@@ -386,6 +406,11 @@
                 <groupId>com.xuxueli</groupId>
                 <artifactId>xxl-job-core</artifactId>
                 <version>${xxl.job.core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>eu.bitwalker</groupId>
+                <artifactId>UserAgentUtils</artifactId>
+                <version>${useragentutils.version}</version>
             </dependency>
 
             <!-- Winter-Cloud first-party modules -->
