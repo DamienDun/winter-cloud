@@ -122,34 +122,22 @@ public class FileController extends BaseController {
     }
 
     /**
-     * 批量上传（默认 encrypt/watermark 策略与单文件一致）
+     * 批量上传（默认 encrypt/watermark 策略与单文件一致），返回 ResourceFile 列表
      */
     @Operation(summary = "批量上传文件")
     @PostMapping("uploads")
-    public AjaxResult uploads(List<MultipartFile> files) {
+    public R<List<ResourceFile>> uploads(List<MultipartFile> files) {
         try {
-            List<String> urls = new ArrayList<>();
-            List<String> fileNames = new ArrayList<>();
-            List<String> newFileNames = new ArrayList<>();
-            List<String> originalFilenames = new ArrayList<>();
+            List<ResourceFile> list = new ArrayList<>();
             for (MultipartFile file : files) {
                 FileUploadInput input = new FileUploadInput();
                 input.setFile(file);
-                ResourceFile resourceFile = fileService.uploadFile(input);
-                urls.add(resourceFile.getPath());
-                fileNames.add(resourceFile.getRelativePath());
-                newFileNames.add(FileUtils.getName(resourceFile.getRelativePath()));
-                originalFilenames.add(resourceFile.getOriginName());
+                list.add(fileService.uploadFile(input));
             }
-            AjaxResult ajax = AjaxResult.success();
-            ajax.put("urls", StringUtils.join(urls, Constants.ENGLISH_COMMA));
-            ajax.put("fileNames", StringUtils.join(fileNames, Constants.ENGLISH_COMMA));
-            ajax.put("newFileNames", StringUtils.join(newFileNames, Constants.ENGLISH_COMMA));
-            ajax.put("originalFilenames", StringUtils.join(originalFilenames, Constants.ENGLISH_COMMA));
-            return ajax;
+            return R.ok(list);
         } catch (Exception e) {
             log.error("批量文件上传失败", e);
-            return AjaxResult.error(e.getMessage());
+            return R.fail(e.getMessage());
         }
     }
 
