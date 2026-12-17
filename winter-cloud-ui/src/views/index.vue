@@ -150,7 +150,7 @@ export default {
   data() {
     return {
       // 产品版本与基线，与 README 保持一致
-      version: "1.0.0",
+      version: "1.1.0",
       baseVersion: "3.6.7"
     }
   },

@@ -1,10 +1,10 @@
 <p align="center">
 	<img alt="logo" src="https://oscimg.oschina.net/oscnet/up-b99b286755aef70355a7084753f89cdb7c9.png">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">Winter-Cloud v1.0.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">Winter-Cloud v1.1.0</h1>
 <h4 align="center">基于 Vue/Element UI 与 Spring Boot / Spring Cloud & Alibaba 的前后端分离微服务平台</h4>
 <p align="center">
-	<img src="https://img.shields.io/badge/Winter--Cloud-v1.0.0-brightgreen.svg">
+	<img src="https://img.shields.io/badge/Winter--Cloud-v1.1.0-brightgreen.svg">
 	<img src="https://img.shields.io/badge/Based%20on-RuoYi--Cloud%20v3.6.7-blue.svg">
 	<img src="https://img.shields.io/badge/Spring%20Boot-2.x-green.svg">
 	<img src="https://img.shields.io/badge/License-MIT-yellow.svg">
@@ -14,7 +14,7 @@
 
 **Winter-Cloud** 是在 [RuoYi-Cloud v3.6.7](https://gitee.com/y_project/RuoYi-Cloud) 基础上改造与扩展的微服务脚手架，保留权限、系统管理与代码生成等核心能力，并增强数据源同步、XXL-JOB 调度、对象存储、即时通讯、EasyExcel 导入导出等业务能力；前端采用冰雪主题视觉。
 
-* 当前版本：**v1.0.0**
+* 当前版本：**v1.1.0**
 * 基线版本：RuoYi-Cloud **v3.6.7**（Spring Boot 2.x / JDK 8+）
 * 后端：Spring Boot、Spring Cloud & Alibaba
 * 注册中心 / 配置中心：Nacos
