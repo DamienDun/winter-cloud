@@ -5,6 +5,7 @@ import com.alibaba.nacos.common.notify.Event;
 import com.alibaba.nacos.common.notify.NotifyCenter;
 import com.alibaba.nacos.common.notify.listener.Subscriber;
 import com.winter.cloud.common.core.utils.StringUtils;
+import com.winter.cloud.gateway.config.properties.DocPathPrefixProperties;
 import org.springdoc.core.AbstractSwaggerUiConfigProperties;
 import org.springdoc.core.SwaggerUiConfigProperties;
 import org.springframework.beans.factory.InitializingBean;
@@ -30,9 +31,13 @@ public class SpringDocConfig implements InitializingBean {
     @Autowired
     private DiscoveryClient discoveryClient;
 
+    @Autowired
+    private DocPathPrefixProperties docPathPrefixProperties;
+
     @Override
     public void afterPropertiesSet() {
-        SwaggerDocRegister register = new SwaggerDocRegister(swaggerUiConfigProperties, discoveryClient);
+        SwaggerDocRegister register = new SwaggerDocRegister(
+                swaggerUiConfigProperties, discoveryClient, docPathPrefixProperties);
         // 启动时先刷一次，不能只等 Nacos 实例变更事件
         register.refresh();
         NotifyCenter.registerSubscriber(register);
@@ -52,9 +57,14 @@ class SwaggerDocRegister extends Subscriber<InstancesChangeEvent> {
 
     private final DiscoveryClient discoveryClient;
 
-    SwaggerDocRegister(SwaggerUiConfigProperties swaggerUiConfigProperties, DiscoveryClient discoveryClient) {
+    private final DocPathPrefixProperties docPathPrefixProperties;
+
+    SwaggerDocRegister(SwaggerUiConfigProperties swaggerUiConfigProperties,
+                       DiscoveryClient discoveryClient,
+                       DocPathPrefixProperties docPathPrefixProperties) {
         this.swaggerUiConfigProperties = swaggerUiConfigProperties;
         this.discoveryClient = discoveryClient;
+        this.docPathPrefixProperties = docPathPrefixProperties;
     }
 
     @Override
@@ -63,6 +73,7 @@ class SwaggerDocRegister extends Subscriber<InstancesChangeEvent> {
     }
 
     void refresh() {
+        String prefix = normalizePrefix(docPathPrefixProperties.getDocPathPrefix());
         Set<AbstractSwaggerUiConfigProperties.SwaggerUrl> swaggerUrlSet = new LinkedHashSet<>();
         for (String serviceId : discoveryClient.getServices()) {
             if (StringUtils.equalsAnyIgnoreCase(serviceId, EXCLUDE_ROUTES)) {
@@ -73,11 +84,28 @@ class SwaggerDocRegister extends Subscriber<InstancesChangeEvent> {
             }
             AbstractSwaggerUiConfigProperties.SwaggerUrl swaggerUrl = new AbstractSwaggerUiConfigProperties.SwaggerUrl();
             swaggerUrl.setName(serviceId);
-            // 业务服务固定用 spring.application.name 作为分组名
-            swaggerUrl.setUrl(String.format("/%s/v3/api-docs/%s", serviceId, serviceId));
+            // 业务服务固定用 spring.application.name 作为分组名；Nginx /apis 时带对外前缀
+            swaggerUrl.setUrl(String.format("%s/%s/v3/api-docs/%s", prefix, serviceId, serviceId));
             swaggerUrlSet.add(swaggerUrl);
         }
         swaggerUiConfigProperties.setUrls(swaggerUrlSet);
+    }
+
+    private static String normalizePrefix(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String p = raw.trim();
+        if (p.isEmpty() || "/".equals(p)) {
+            return "";
+        }
+        if (!p.startsWith("/")) {
+            p = "/" + p;
+        }
+        while (p.endsWith("/") && p.length() > 1) {
+            p = p.substring(0, p.length() - 1);
+        }
+        return p;
     }
 
     @Override
